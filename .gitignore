@@ -1,0 +1,39 @@
+# Ignore all data files by default (uncomment to track specific files)
+data/*.csv
+data/*.db
+data/*.sqlite
+data/*.zip
+
+# API keys and secrets
+.env
+*.env
+*.key
+*.secret
+*.pem
+*.json
+*.yaml
+config/keys.*
+config/*.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter notebooks (optional)
+*.ipynb
+.ipynb_checkpoints/
+
+# Ignore outputs
+outputs/
+
+# Python virtual environments
+myenv/
+venv/
+env/
+.venv/
+ENV/
+*.venv/
+*/venv/
+*/.venv/
+*/env/
+*/ENV/
