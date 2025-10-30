@@ -1,4 +1,4 @@
-# 🚀 Team [Your Team Name] – Learning Analytics Hackathon 2025
+# 🚀 Team F - DeepLearners – Learning Analytics Hackathon 2025
 
 Welcome to your team’s repository for the **Imperial Learning Analytics Hackathon** 2025!  
 You can use this space to explore the dataset, collaborate on your project, and submit your final code/files.
