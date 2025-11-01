@@ -9,38 +9,6 @@ echo "🚀 StudyCoach Setup"
 echo "==================="
 echo ""
 
-
-# Check for Python (flexible - try python3, python, or python2)
-PYTHON_CMD=""
-if command -v python3 >/dev/null 2>&1; then
-    PYTHON_CMD="python3"
-    PYTHON_VERSION=$(python3 --version 2>&1 || echo "unknown")
-elif command -v python >/dev/null 2>&1; then
-    PYTHON_CMD="python"
-    PYTHON_VERSION=$(python --version 2>&1 || echo "unknown")
-    # Check if it's Python 3
-    if ! python -c "import sys; exit(0 if sys.version_info[0] >= 3 else 1)" 2>/dev/null; then
-        echo "❌ Python 3 is required (found Python 2). Please install Python 3."
-        exit 1
-    fi
-else
-    echo "❌ Python is required but not found. Please install Python 3.6 or higher."
-    exit 1
-fi
-
-echo "📋 Checking prerequisites..."
-echo "   ✓ $PYTHON_CMD found: $PYTHON_VERSION"
-
-# Check for npm (no version checking - any modern version works)
-if ! command -v npm >/dev/null 2>&1; then
-    echo "❌ npm is required but not installed."
-    echo "   Please install Node.js (which includes npm) from https://nodejs.org/"
-    exit 1
-fi
-
-echo "   ✓ npm found"
-echo ""
-
 # --- 1. Backend Setup ---
 echo "📦 Setting up backend..."
 cd "$SCRIPT_DIR/backend"
