@@ -1,10 +1,8 @@
 *.sh
 *.txt
-# Ignore all data files by default (uncomment to track specific files)
-data/*.csv
-data/*.db
-data/*.sqlite
-data/*.zip
+
+# Ignore all data files by default
+data/
 
 # API keys and secrets
 .env
@@ -39,3 +37,9 @@ ENV/
 */.venv/
 */env/
 */ENV/
+
+# Node.js dependencies
+node_modules/
+
+# macOS specific files
+.DS_Store
