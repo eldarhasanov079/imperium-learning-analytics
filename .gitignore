@@ -1,4 +1,5 @@
 *.sh
+*.txt
 # Ignore all data files by default (uncomment to track specific files)
 data/*.csv
 data/*.db
