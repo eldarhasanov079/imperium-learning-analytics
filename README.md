@@ -20,9 +20,13 @@ A local analytics and AI coaching toolkit built with **FastAPI**, **React**, and
 
 ### Prerequisites
 
-- **Python 3.10+** (with `pip` and `venv`)
-- **Node.js 18+** (with `npm`)
-- **Bash** (for running scripts)
+- **Python 3.8+** (with `pip` and `venv` or `virtualenv`)
+  - The script will automatically detect `python3` or `python`
+  - Works with various Python versions (3.8, 3.9, 3.10, 3.11, 3.12, etc.)
+- **Node.js** (with `npm`)
+  - Works with various Node.js versions (v10+ recommended)
+- **Bash** (for running scripts on Unix-like systems)
+  - On Windows, use Git Bash or WSL
 
 ### Setup (One Command)
 
@@ -31,10 +35,13 @@ A local analytics and AI coaching toolkit built with **FastAPI**, **React**, and
 ```
 
 This will:
+- Automatically detect and use available Python version (`python3` or `python`)
 - Create Python virtual environments for backend and Streamlit
 - Install all Python dependencies
 - Install all frontend dependencies
 - Set up configuration files
+
+**Note:** The setup script is flexible and works with various Python and npm versions. It will warn about potential issues but won't enforce a single specific version.
 
 ### Run (One Command)
 
@@ -161,7 +168,7 @@ team-f/
 
 ```bash
 cd backend
-source .venv/bin/activate
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -171,6 +178,8 @@ Or use the Makefile:
 cd backend
 make dev
 ```
+
+**Note:** The scripts automatically detect your Python installation (`python3` or `python`) and work with Python 3.8+.
 
 ### Frontend Development
 
