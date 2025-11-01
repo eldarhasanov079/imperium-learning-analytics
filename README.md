@@ -1,147 +1,272 @@
-# 🚀 Team F - DeepLearners – Learning Analytics Hackathon 2025
+# 🧠 StudyCoach — Learning Analytics Platform
 
-Welcome to your team’s repository for the **Imperial Learning Analytics Hackathon** 2025!  
-You can use this space to explore the dataset, collaborate on your project, and submit your final code/files.
+A local analytics and AI coaching toolkit built with **FastAPI**, **React**, and **Streamlit**.
 
 ---
 
-## 📂 Repository Structure
+## ⚙️ Tech Stack
 
-```text
-├── README.md                     ← This file
-├── PROBLEM_STATEMENT.md          ← The hackathon problem statement
-├── JUDGING_AND_SUBMISSION.md     ← File detailing the process to submit files/video presentation, judging criteria, and prizes  
-├── data/                         ← Place data files if you want to store them locally (not tracked by Git)
-│   └── data_dictionary.csv
-├── notebooks/                    ← Jupyter notebooks (start here!)
-│   └── explore.ipynb
-├── requirements.txt              ← List of Python dependencies
-├── submission_summary.md         ← Final write-up for your submission
-├── Setup/ 
-│   └── SETUP_ENVIRONMENT.md          ← Step-by-step setup guide
-│   └── OPTION_A_LIVE_SHARE.md        ← Real-time collaboration guide
-│   └── OPTION_B_GITHUB_BRANCHES.md   ← Git branching collaboration guide
-│   └── POWER_BI_SETUP.md         ← Install and use Power BI Desktop
-│   └── LOCAL_LLM_SETUP.md.md         ← Install and use LLMs locally
-├── .gitignore
+| Layer | Framework | Description |
+|-------|------------|-------------|
+| Backend | [FastAPI](https://fastapi.tiangolo.com) | REST API for analytics and nudges |
+| Frontend | [React + Vite](https://vitejs.dev) | Web UI with multiple tabs |
+| Analytics UI | [Streamlit](https://streamlit.io) | Interactive dashboards |
+| Language Model | Local LLM (e.g. Ollama) | Generates student nudges |
+| Data | LA Dataset | Used for analysis & predictions |
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Python 3.10+** (with `pip` and `venv`)
+- **Node.js 18+** (with `npm`)
+- **Bash** (for running scripts)
+
+### Setup (One Command)
+
+```bash
+./setup.sh
+```
+
+This will:
+- Create Python virtual environments for backend and Streamlit
+- Install all Python dependencies
+- Install all frontend dependencies
+- Set up configuration files
+
+### Run (One Command)
+
+```bash
+./run.sh
+```
+
+This starts all three services:
+- **Backend API** → http://localhost:8000 (API docs at `/docs`)
+- **Frontend** → http://localhost:5173
+- **Streamlit** → http://localhost:8501
+
+Press `Ctrl+C` to stop all services.
+
+---
+
+## 📋 Manual Setup (Alternative)
+
+If you prefer to set up manually:
+
+### Backend
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -e .
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+```
+
+### Streamlit
+
+```bash
+cd streamlit
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 ---
 
-## 🎯 Problem Statement
+## 🎯 Running Individual Services
 
-Learning analytics is about understanding how students learn by looking at data from systems like digital education or assessment platforms. Every time you watch a lecture, take a quiz, or post in a forum, that leaves a (digital) trace.
+If you need to run services separately (e.g., for debugging):
 
-Learning analytics turns those traces into insight, not to judge or rank you, but to better understand how students engage, what works, and where support might be needed. It's like feedback, not just for you, but to improve teaching, learning, and the overall student experience.
+```bash
+# Backend only
+./run-backend.sh
 
-It helps us answer questions like:
+# Frontend only  
+./run-frontend.sh
 
-- Which resources do students keep coming back to?
-- What patterns of activity might show someone needs support?
-- How can teaching teams tailor their approach to diverse learning styles?
-
-In this hackathon, you are invited to explore digital education platform data and develop analyses, models, or solutions that directly benefit students like yourself or empower staff members to better understand learners. By doing so, you will help amplify the student voice and shape how learning analytics is designed and used across Imperial.
-
-This is your chance to combine creativity, technical skills, and lived experience to co-create meaningful, student-centred innovation. The data is real, the challenges are real, and the potential impact is huge.
-
-Now go and start creating! 🚀
-
-Read the full problem statement here:  
-👉 [**Hackathon Problem Statement**](PROBLEM_STATEMENT.md)
+# Streamlit only
+./run-streamlit.sh
+```
 
 ---
 
-## 🧭 Setup your coding environment and Choose Your Collaboration Workflow
+## 📁 Project Structure
 
-Before you start, your team must choose **how you want to collaborate** during the hackathon:
-Pick **one** of the following two options based on your team’s preferences and experience level, or choose your own workflow:
-
- | Option | Description | Who it’s for | Setup Instructions |
-|:-------|:-------------|:-------------|:-------------------|
-| **Option A – Live Collaboration (VS Code Live Share)** | Work together in real time — **Google Docs–style** — with one host sharing their VS Code session so everyone edits the same files live. | Recommended for beginners or teams that prefer simplicity. | [📘 Open Option A Setup](Setup/OPTION_A_LIVE_SHARE.md) |
-| **Option B – Git & Branch Collaboration (GitHub)** | Each teammate works on their own branch and merges their work through pull requests. | Recommended for experienced Git users. | [📗 Open Option B Setup](Setup/OPTION_B_GITHUB_BRANCHES.md) |
-| **Your Own Workflow** | Use whatever setup your team is most comfortable with (e.g., Google Colab, shared folder, or another environment). | Teams with their own preferred tools or workflows. | — |
-
-
-### Once you’ve chosen your workflow
-
-Follow the instructions in your selected option:
-
-- **If you picked Option A (Live Collaboration):**  
-  Only the **host** needs to follow the full Environment Setup Guide [SETUP_ENVIRONMENT.md](Setup/SETUP_ENVIRONMENT.md) to install Python, Git, and the required libraries.  
-  Other teammates (guests) can join the live session directly in VS Code, no local setup needed.
-
-- **If you picked Option B (Git & Branch Collaboration):**  
-  **Everyone** in the team must follow the Environment Setup Guide [SETUP_ENVIRONMENT.md](Setup/SETUP_ENVIRONMENT.md) to create their own local environment, clone the repo, and work on their own branch.
-
-- **If you’re using your own workflow:**  
-  You can still refer to the [SETUP_ENVIRONMENT.md](Setup/SETUP_ENVIRONMENT.md) guide if you need help installing Python, Git, or creating a virtual environment.
-
-### Using LLMs in your project
-
-If your team plans to use Large Language Models (LLMs) during your project, please take a look at the LLM Setup Guide [LOCAL_LLM_SETUP.md](Setup/LOCAL_LLM_SETUP.md) for detailed instructions on installing and running models locally.
-
-### Using Power BI Desktop in your project
-
-If your team plans to use Power BI Desktop during your project, please take a look at the Power BI Setup Guide [POWER_BI_SETUP.md](Setup/POWER_BI_SETUP.md) for detailed instructions on installing and using Power BI Desktop.
-
---- 
-
-## 📊 Accessing the Dataset
-1. Open this link in a new tab or access the folder called _data_ in the Hackathon Teams site under the General channel:  
-   🔗 [Download Dataset (Hackathon Teams site)](https://imperiallondon.sharepoint.com/:f:/r/sites/ILAHackathon2025-EQ/Shared%20Documents/General/Data?csf=1&web=1&e=rv9GOt)
-   
-2. Download all the CSV files from the folder.
-3. **Important:** Move all the downloaded files from your **Downloads** folder into the **`data/`** folder of your team’s repository on your local machine (The host must do it if Option A is selected, or everyone if Option B is selected).
-
-   ```text
-   team-[your-team-name]/
-   ├── data/
-   │   ├── [all downloaded CSV files]
-   ├── notebooks/
-   └── ...
-   ```
-
-## 🏆 Judging Criteria & Submission
-
-You’ll be judged across **four main criteria**:
-1. **Video Presentation and Communication Skills**  
-2. **Technical Execution**  
-3. **Innovation and Creativity**  
-4. **Impact and Relevance**
-
-To submit your draft:
-1. **Upload** your pitch slide deck in your **Teams channel → Files → “Draft Initial Idea By Sat 12pm”**  
-
-To submit your final work:
-
-1. **Push** all final code, notebooks, and results to your team’s GitHub repository
-2. **Upload** your pitch slide deck in your **Teams channel → Files → “Final Project Pitch By Sun 12pm”**  
-3. **Upload** your 5-minute video in your **Teams channel → Files → “Video Submission By Sun 2 Nov 12pm”**  
-
-🏅 **Prizes include:** AirPods, AirTag, £20 Amazon vouchers, and an iPad raffle prize!  
-
-📄 Full details here:  
-👉 [**Submission, Judging Criteria & Prizes Guide**](JUDGING_AND_SUBMISSION.md)
+```
+team-f/
+├── backend/           # FastAPI backend
+│   ├── app/
+│   │   ├── main.py   # FastAPI app entry point
+│   │   ├── config.py # Configuration
+│   │   ├── routers/  # API routes
+│   │   ├── models/   # Data models
+│   │   └── services/ # Business logic
+│   ├── tests/        # Tests
+│   └── pyproject.toml # Dependencies
+│
+├── frontend/         # React frontend
+│   ├── src/
+│   │   ├── App.tsx   # Main app component
+│   │   ├── pages/    # Page components
+│   │   └── lib/      # Utilities (API client)
+│   └── package.json  # Dependencies
+│
+├── streamlit/        # Streamlit dashboards
+│   ├── app.py        # Main app
+│   └── pages/        # Dashboard pages
+│
+├── models/           # AI models/artifacts
+├── setup.sh          # Setup script
+├── run.sh            # Run all services
+└── README.md         # This file
+```
 
 ---
 
+## 🔧 API Endpoints
 
-## 🆘 Need Help?
+### Health
+- `GET /api/health` - Health check
 
-- Ask questions in the **“Questions”** channel on Teams  
-- Or in your **team’s private channel**  
+### Engagement
+- `GET /api/engagement/weekly` - Get weekly engagement metrics
+
+### Attendance
+- `POST /api/attendance` - Record attendance
+
+### Nudges
+- `GET /api/nudges` - List nudges
+- `POST /api/nudges/ai-nudge` - Generate AI nudge
+
+### Auth
+- `POST /api/auth/login` - Login (TODO)
+- `POST /api/auth/logout` - Logout (TODO)
+
+**Interactive API Documentation**: http://localhost:8000/docs
 
 ---
 
-## 📚 Glossary
+## 🛠️ Development
 
-| File | Description |
-|:-----|:-------------|
-| [SETUP_ENVIRONMENT.md](Setup/SETUP_ENVIRONMENT.md) | Step-by-step guide to install Python, Git, and set up your environment |
-| [LOCAL_LLM_SETUP.md](Setup/LOCAL_LLM_SETUP.md) | Step-by-step guide to install and run LLMs locally |
-| [POWER_BI_SETUP.md](Setup/POWER_BI_SETUP.md) | Step-by-step guide to install and use Power BI desktop |
-| [OPTION_A_LIVE_SHARE.md](Setup/OPTION_A_LIVE_SHARE.md) | Real-time collaboration (VS Code Live Share) |
-| [OPTION_B_GITHUB_BRANCHES.md](Setup/OPTION_B_GITHUB_BRANCHES.md) | Git branching and pull-request workflow |
-| [PROBLEM_STATEMENT.md](PROBLEM_STATEMENT.md) | Full hackathon problem statement |
-| [JUDGING_AND_SUBMISSION.md](JUDGING_AND_SUBMISSION.md) | Judging criteria, submission steps, and deadlines |
+### Backend Development
+
+```bash
+cd backend
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8000
+```
+
+Or use the Makefile:
+
+```bash
+cd backend
+make dev
+```
+
+### Frontend Development
+
+```bash
+cd frontend
+npm run dev
+```
+
+### Testing
+
+```bash
+# Backend tests
+cd backend
+pytest
+
+# Or with Makefile
+make test
+```
+
+---
+
+## 📝 Environment Variables
+
+Backend configuration can be customized via `.env` file:
+
+```bash
+cd backend
+cp .env.example .env
+# Edit .env with your settings
+```
+
+Key variables:
+- `API_PREFIX` - API route prefix (default: `/api`)
+- `CORS_ORIGINS` - Allowed CORS origins
+- `DATABASE_URL` - Database connection string
+- `OLLAMA_HOST` - Ollama server URL (if using local LLM)
+
+---
+
+## 🐛 Troubleshooting
+
+### Port Already in Use
+
+If a port is already in use, you can:
+- Kill the process using that port
+- Or modify the port in the respective configuration file
+
+### Virtual Environment Issues
+
+If virtual environments aren't working:
+```bash
+# Remove and recreate
+rm -rf backend/.venv streamlit/.venv
+./setup.sh
+```
+
+### Frontend Dependencies
+
+If frontend has issues:
+```bash
+cd frontend
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Backend Import Errors
+
+If you see import errors in the backend:
+```bash
+cd backend
+source .venv/bin/activate
+pip install -e .
+```
+
+---
+
+## 👥 For Teammates
+
+1. **Clone the repository**
+2. **Run setup**: `./setup.sh`
+3. **Run the app**: `./run.sh`
+4. **Open browser**: http://localhost:5173
+
+That's it! The setup script handles everything automatically.
+
+---
+
+## 📚 Additional Resources
+
+- [FastAPI Documentation](https://fastapi.tiangolo.com)
+- [React Documentation](https://react.dev)
+- [Streamlit Documentation](https://docs.streamlit.io)
+- [Vite Documentation](https://vitejs.dev)
+
+---
+
+## 📄 License
+
+This project is for educational/hackathon purposes.
