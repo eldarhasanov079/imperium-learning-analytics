@@ -7,15 +7,15 @@ data/*.sqlite
 data/*.zip
 
 # API keys and secrets
-# .env
-# *.env
-# *.key
-# *.secret
-# *.pem
-# *.json
-# *.yaml
-# config/keys.*
-# config/*.env
+.env
+*.env
+*.key
+*.secret
+*.pem
+*.json
+*.yaml
+config/keys.*
+config/*.env
 
 # Python cache
 __pycache__/
@@ -29,13 +29,13 @@ __pycache__/
 outputs/
 
 # Python virtual environments
-# myenv/
-# venv/
-# env/
-# .venv/
-# ENV/
-# *.venv/
-# */venv/
-# */.venv/
-# */env/
-# */ENV/
+myenv/
+venv/
+env/
+.venv/
+ENV/
+*.venv/
+*/venv/
+*/.venv/
+*/env/
+*/ENV/
