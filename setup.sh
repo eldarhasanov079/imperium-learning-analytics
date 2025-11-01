@@ -9,20 +9,6 @@ echo "🚀 StudyCoach Setup"
 echo "==================="
 echo ""
 
-# Helper function to check version
-check_version() {
-    local cmd=$1
-    local min_version=$2
-    local version_str=$3
-    
-    if command -v "$cmd" >/dev/null 2>&1; then
-        echo "   ✓ $cmd found: $version_str"
-        return 0
-    else
-        echo "   ⚠️  $cmd not found"
-        return 1
-    fi
-}
 
 # Check for Python (flexible - try python3, python, or python2)
 PYTHON_CMD=""
@@ -43,20 +29,16 @@ else
 fi
 
 echo "📋 Checking prerequisites..."
-check_version "$PYTHON_CMD" "3.6" "$PYTHON_VERSION" || true
+echo "   ✓ $PYTHON_CMD found: $PYTHON_VERSION"
 
-# Check for npm/node (flexible version checking)
+# Check for npm (no version checking - any modern version works)
 if ! command -v npm >/dev/null 2>&1; then
     echo "❌ npm is required but not installed."
     echo "   Please install Node.js (which includes npm) from https://nodejs.org/"
     exit 1
 fi
 
-NODE_VERSION=$(node --version 2>&1 || echo "unknown")
-NPM_VERSION=$(npm --version 2>&1 || echo "unknown")
-check_version "node" "10" "$NODE_VERSION" || true
-check_version "npm" "6" "$NPM_VERSION" || true
-
+echo "   ✓ npm found"
 echo ""
 
 # --- 1. Backend Setup ---

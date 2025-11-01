@@ -24,7 +24,7 @@ A local analytics and AI coaching toolkit built with **FastAPI**, **React**, and
   - The script will automatically detect `python3` or `python`
   - Works with various Python versions (3.8, 3.9, 3.10, 3.11, 3.12, etc.)
 - **Node.js** (with `npm`)
-  - Works with various Node.js versions (v10+ recommended)
+  - Any modern version works - no version restrictions
 - **Bash** (for running scripts on Unix-like systems)
   - On Windows, use Git Bash or WSL
 
