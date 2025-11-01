@@ -15,14 +15,14 @@ export default function Home() {
           fontWeight: 700,
           lineHeight: 1.2
         }}>
-          Welcome to StudyCoach
+          Welcome to Imperium
         </h1>
         <p style={{ 
           fontSize: "1.25rem", 
           marginBottom: "8px",
           opacity: 0.95
         }}>
-          Your learning analytics and coaching platform
+          First aid for consistency
         </p>
         <p style={{ 
           fontSize: "1rem",
@@ -30,7 +30,7 @@ export default function Home() {
           fontStyle: "italic",
           marginTop: 8
         }}>
-          First aid for consistency
+          Learning smarter, not harder
         </p>
       </div>
 

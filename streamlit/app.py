@@ -6,12 +6,12 @@ import os
 API = os.getenv("API_URL", "http://localhost:8000/api")
 
 st.set_page_config(
-    page_title="StudyCoach Analytics",
+    page_title="Imperium Analytics",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-st.title("📊 StudyCoach Analytics Dashboard")
+st.title("📊 Imperium Analytics Dashboard")
 
 # Sidebar controls
 st.sidebar.header("Controls")

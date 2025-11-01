@@ -11,18 +11,23 @@ import Account from "./pages/Account";
 type Tab = "Home" | "Dashboard" | "Streamlit" | "About" | "Login" | "SignUp" | "Account";
 
 export default function App() {
-  const { currentUser } = useAuth();
-  const [tab, setTab] = useState<Tab>(currentUser ? "Home" : "Login");
+  const { currentUser, loading } = useAuth();
+  const [tab, setTab] = useState<Tab>("Login");
 
   // Update tab when auth state changes
   useEffect(() => {
-    if (currentUser && (tab === "Login" || tab === "SignUp")) {
-      setTab("Home");
+    if (!loading) {
+      if (currentUser) {
+        // If logged in and on auth pages, go to Home
+        if (tab === "Login" || tab === "SignUp") {
+          setTab("Home");
+        }
+      } else {
+        // If not logged in, ensure we're on Login
+        setTab("Login");
+      }
     }
-    if (!currentUser && tab !== "Login" && tab !== "SignUp") {
-      setTab("Login");
-    }
-  }, [currentUser]);
+  }, [currentUser, loading]);
 
   // Listen for navigation events from Login/SignUp pages
   useEffect(() => {
@@ -32,6 +37,33 @@ export default function App() {
     window.addEventListener("navigate", handleNavigate);
     return () => window.removeEventListener("navigate", handleNavigate);
   }, []);
+
+  // Show loading state while checking auth
+  if (loading) {
+    return (
+      <div style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+        background: "linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%)"
+      }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{
+            width: 50,
+            height: 50,
+            border: "4px solid #e5e7eb",
+            borderTop: "4px solid #3b82f6",
+            borderRadius: "50%",
+            animation: "spin 1s linear infinite",
+            margin: "0 auto 16px"
+          }} />
+          <p style={{ color: "#6b7280", fontSize: "1rem" }}>Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Determine which tabs to show
   const authenticatedTabs: Tab[] = ["Home", "Dashboard", "Streamlit", "About", "Account"];
@@ -74,7 +106,7 @@ export default function App() {
               fontWeight: 700,
               boxShadow: "0 4px 6px -1px rgba(59, 130, 246, 0.3)"
             }}>
-              SC
+              I
             </div>
             <div>
               <div style={{ 
@@ -83,7 +115,7 @@ export default function App() {
                 color: "#111827",
                 lineHeight: 1.2
               }}>
-                StudyCoach
+                Imperium
               </div>
               <div style={{ 
                 fontSize: "0.75rem",
@@ -95,47 +127,51 @@ export default function App() {
               </div>
             </div>
           </div>
-          <div style={{ 
-            width: 1, 
-            height: 32, 
-            background: "#e5e7eb" 
-          }} />
-          <div style={{ display: "flex", gap: 4 }}>
-            {availableTabs.map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                style={{
-                  padding: "10px 20px",
-                  borderRadius: 8,
-                  border: "none",
-                  background: t === tab 
-                    ? "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)" 
-                    : "transparent",
-                  color: t === tab ? "white" : "#374151",
-                  cursor: "pointer",
-                  fontWeight: t === tab ? 600 : 500,
-                  fontSize: "0.9375rem",
-                  transition: "all 0.2s ease",
-                  boxShadow: t === tab ? "0 4px 6px -1px rgba(59, 130, 246, 0.3)" : "none",
-                }}
-                onMouseEnter={(e) => {
-                  if (t !== tab) {
-                    e.currentTarget.style.background = "#f3f4f6";
-                    e.currentTarget.style.color = "#111827";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (t !== tab) {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "#374151";
-                  }
-                }}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+          {availableTabs.length > 0 && (
+            <>
+              <div style={{ 
+                width: 1, 
+                height: 32, 
+                background: "#e5e7eb" 
+              }} />
+              <div style={{ display: "flex", gap: 4 }}>
+                {availableTabs.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTab(t)}
+                    style={{
+                      padding: "10px 20px",
+                      borderRadius: 8,
+                      border: "none",
+                      background: t === tab 
+                        ? "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)" 
+                        : "transparent",
+                      color: t === tab ? "white" : "#374151",
+                      cursor: "pointer",
+                      fontWeight: t === tab ? 600 : 500,
+                      fontSize: "0.9375rem",
+                      transition: "all 0.2s ease",
+                      boxShadow: t === tab ? "0 4px 6px -1px rgba(59, 130, 246, 0.3)" : "none",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (t !== tab) {
+                        e.currentTarget.style.background = "#f3f4f6";
+                        e.currentTarget.style.color = "#111827";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (t !== tab) {
+                        e.currentTarget.style.background = "transparent";
+                        e.currentTarget.style.color = "#374151";
+                      }
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         {currentUser && (
           <div style={{ 

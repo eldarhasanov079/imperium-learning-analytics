@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function Account() {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, dbUser } = useAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,7 +40,7 @@ export default function Account() {
           fontSize: "1.125rem",
           opacity: 0.95
         }}>
-          Manage your StudyCoach account
+          Manage your Imperium account
         </p>
       </div>
 
@@ -99,6 +99,74 @@ export default function Account() {
               {currentUser.email}
             </div>
           </div>
+          
+          {dbUser && (
+            <>
+              {dbUser.full_name && (
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ 
+                    fontWeight: 600, 
+                    color: "#374151",
+                    marginBottom: 6,
+                    fontSize: "0.875rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.5px"
+                  }}>
+                    Full Name
+                  </div>
+                  <div style={{ 
+                    color: "#6b7280",
+                    fontSize: "1rem"
+                  }}>
+                    {dbUser.full_name}
+                  </div>
+                </div>
+              )}
+              
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ 
+                  fontWeight: 600, 
+                  color: "#374151",
+                  marginBottom: 6,
+                  fontSize: "0.875rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>
+                  Role
+                </div>
+                <div style={{ 
+                  color: "#3b82f6",
+                  fontSize: "1rem",
+                  fontWeight: 500,
+                  textTransform: "capitalize"
+                }}>
+                  {dbUser.role || "student"}
+                </div>
+              </div>
+              
+              {dbUser.student_id && (
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ 
+                    fontWeight: 600, 
+                    color: "#374151",
+                    marginBottom: 6,
+                    fontSize: "0.875rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.5px"
+                  }}>
+                    Student ID
+                  </div>
+                  <div style={{ 
+                    color: "#6b7280",
+                    fontSize: "1rem"
+                  }}>
+                    {dbUser.student_id}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+          
           <div style={{ marginBottom: 16 }}>
             <div style={{ 
               fontWeight: 600, 
@@ -108,7 +176,7 @@ export default function Account() {
               textTransform: "uppercase",
               letterSpacing: "0.5px"
             }}>
-              User ID
+              Firebase UID
             </div>
             <div style={{ 
               color: "#6b7280", 
@@ -122,6 +190,7 @@ export default function Account() {
               {currentUser.uid}
             </div>
           </div>
+          
           <div>
             <div style={{ 
               fontWeight: 600, 
@@ -146,6 +215,27 @@ export default function Account() {
                 : "N/A"}
             </div>
           </div>
+          
+          {dbUser && dbUser.last_login_at && (
+            <div style={{ marginTop: 16 }}>
+              <div style={{ 
+                fontWeight: 600, 
+                color: "#374151",
+                marginBottom: 6,
+                fontSize: "0.875rem",
+                textTransform: "uppercase",
+                letterSpacing: "0.5px"
+              }}>
+                Last Login
+              </div>
+              <div style={{ 
+                color: "#6b7280",
+                fontSize: "1rem"
+              }}>
+                {new Date(dbUser.last_login_at).toLocaleString('en-US')}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

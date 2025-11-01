@@ -53,7 +53,7 @@ export default function SignUp() {
           fontSize: "1rem",
           opacity: 0.95
         }}>
-          Create your StudyCoach account
+          Create your Imperium account
         </p>
       </div>
 
