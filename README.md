@@ -1,6 +1,8 @@
-# 🧠 StudyCoach — Learning Analytics Platform
+# 🧠 Imperium — Learning Analytics Platform
 
-A local analytics and AI coaching toolkit built with **FastAPI**, **React**, and **Streamlit**.
+**Take command of your progress**
+
+Imperium is a student-centred learning-analytics platform designed for Imperial College London students. It transforms raw activity traces into simple, meaningful insights, helping you understand "How am I really doing?" each week.
 
 ---
 

@@ -44,7 +44,7 @@ export default function Login() {
           fontSize: "1rem",
           opacity: 0.95
         }}>
-          Sign in to your StudyCoach account
+          Sign in to your Imperium account
         </p>
       </div>
 
