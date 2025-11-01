@@ -28,7 +28,7 @@ if [ ! -d ".venv" ]; then
         else
             echo "❌ Could not create virtual environment"
             exit 1
-        }
+        fi
     }
     echo "✅ Virtual environment created"
 fi

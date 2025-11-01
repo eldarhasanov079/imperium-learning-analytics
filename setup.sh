@@ -9,6 +9,17 @@ echo "🚀 StudyCoach Setup"
 echo "==================="
 echo ""
 
+# Find Python command (python3 or python)
+PYTHON_CMD=""
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON_CMD="python3"
+elif command -v python >/dev/null 2>&1; then
+    PYTHON_CMD="python"
+else
+    echo "❌ Python not found. Please install Python."
+    exit 1
+fi
+
 # --- 1. Backend Setup ---
 echo "📦 Setting up backend..."
 cd "$SCRIPT_DIR/backend"
@@ -82,7 +93,7 @@ if [ ! -d ".venv" ]; then
         else
             echo "   ❌ Could not create virtual environment."
             exit 1
-        }
+        fi
     }
     echo "   ✅ Created virtual environment"
 fi
