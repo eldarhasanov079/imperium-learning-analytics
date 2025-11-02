@@ -33,28 +33,71 @@ if [ ! -d ".venv" ]; then
     echo "✅ Virtual environment created"
 fi
 
-# Activate virtual environment (support both Unix and Windows)
-if [ -f ".venv/bin/activate" ]; then
-    source .venv/bin/activate
-elif [ -f ".venv/Scripts/activate" ]; then
-    source .venv/Scripts/activate
+# Determine pip and streamlit commands based on venv
+if [ -d ".venv" ]; then
+    if [ -f ".venv/bin/python" ]; then
+        # Unix venv
+        PIP_CMD=".venv/bin/python -m pip"
+        STREAMLIT_CMD=".venv/bin/streamlit"
+        PYTHON_VENV=".venv/bin/python"
+    elif [ -f ".venv/Scripts/python.exe" ]; then
+        # Windows venv
+        PIP_CMD=".venv/Scripts/python.exe -m pip"
+        STREAMLIT_CMD=".venv/Scripts/streamlit.exe"
+        PYTHON_VENV=".venv/Scripts/python.exe"
+    else
+        echo "⚠️  Virtual environment exists but Python not found. Recreating..."
+        rm -rf .venv
+        "$PYTHON_CMD" -m venv .venv
+        if [ -f ".venv/bin/python" ]; then
+            PIP_CMD=".venv/bin/python -m pip"
+            STREAMLIT_CMD=".venv/bin/streamlit"
+            PYTHON_VENV=".venv/bin/python"
+        else
+            PIP_CMD="$PYTHON_CMD -m pip"
+            STREAMLIT_CMD="$PYTHON_CMD -m streamlit"
+        fi
+    fi
 else
-    echo "⚠️  Could not activate virtual environment, continuing anyway..."
+    echo "⚠️  Virtual environment not found. Using system Python..."
+    PIP_CMD="$PYTHON_CMD -m pip"
+    STREAMLIT_CMD="$PYTHON_CMD -m streamlit"
+fi
+
+# Verify pip is available
+if ! $PIP_CMD --version >/dev/null 2>&1; then
+    echo "❌ pip is not available. Please install pip."
+    exit 1
 fi
 
 # Install dependencies if needed
 if [ ! -f ".venv/bin/streamlit" ] && [ ! -f ".venv/Scripts/streamlit.exe" ]; then
     echo "📦 Installing Streamlit dependencies..."
-    pip install -q --upgrade pip || true
-    pip install -q -r requirements.txt || {
+    $PIP_CMD install -q --upgrade pip || true
+    $PIP_CMD install -q -r requirements.txt || {
         echo "⚠️  Installation had issues, trying without cache..."
-        pip install --no-cache-dir -r requirements.txt || {
+        $PIP_CMD install --no-cache-dir -r requirements.txt || {
             echo "❌ Failed to install dependencies"
             exit 1
         }
     }
+    # Re-determine streamlit command after installation
+    if [ -f ".venv/bin/streamlit" ]; then
+        STREAMLIT_CMD=".venv/bin/streamlit"
+    elif [ -f ".venv/Scripts/streamlit.exe" ]; then
+        STREAMLIT_CMD=".venv/Scripts/streamlit.exe"
+    fi
 fi
 
 # Run Streamlit
 echo "🚀 Starting Streamlit on http://localhost:8501"
-streamlit run app.py --server.port 8501 --server.headless true
+echo "📊 Dashboard will be available at http://localhost:8501"
+echo "🔗 Access it directly or via the Imperium frontend at http://localhost:5173"
+echo ""
+exec $STREAMLIT_CMD run app.py \
+  --server.port 8501 \
+  --server.headless true \
+  --server.address 0.0.0.0 \
+  --server.enableCORS true \
+  --server.enableXsrfProtection false \
+  --browser.gatherUsageStats false

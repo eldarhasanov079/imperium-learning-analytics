@@ -10,8 +10,18 @@ import Account from "./pages/Account";
 
 type Tab = "Home" | "Dashboard" | "Streamlit" | "About" | "Login" | "SignUp" | "Account";
 
+const TAB_DISPLAY_NAMES: Record<Tab, string> = {
+  Home: "Home",
+  Dashboard: "Analytics",
+  Streamlit: "Insights",
+  About: "About",
+  Login: "Login",
+  SignUp: "Sign Up",
+  Account: "Profile"
+};
+
 export default function App() {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, dbUser } = useAuth();
   const [tab, setTab] = useState<Tab>("Login");
 
   // Update tab when auth state changes
@@ -166,7 +176,7 @@ export default function App() {
                       }
                     }}
                   >
-                    {t}
+                    {TAB_DISPLAY_NAMES[t]}
                   </button>
                 ))}
               </div>
@@ -198,15 +208,30 @@ export default function App() {
               {currentUser.email?.charAt(0).toUpperCase() || "U"}
             </div>
             <div style={{ 
-              color: "#374151", 
-              fontSize: "0.875rem",
-              fontWeight: 500,
-              maxWidth: "200px",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              display: "flex",
+              flexDirection: "column",
+              gap: 2
             }}>
-              {currentUser.email}
+              <div style={{ 
+                color: "#374151", 
+                fontSize: "0.875rem",
+                fontWeight: 500,
+                maxWidth: "200px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
+              }}>
+                {currentUser.email}
+              </div>
+              {dbUser?.student_id && (
+                <div style={{ 
+                  color: "#6b7280", 
+                  fontSize: "0.75rem",
+                  fontFamily: "monospace"
+                }}>
+                  ID: {dbUser.student_id}
+                </div>
+              )}
             </div>
           </div>
         )}

@@ -3,199 +3,257 @@ export default function About() {
     <div>
       <div style={{
         background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-        borderRadius: 16,
-        padding: "32px 40px",
-        marginBottom: 32,
+        borderRadius: "20px",
+        padding: "48px 40px",
+        marginBottom: "40px",
         color: "white",
-        boxShadow: "0 10px 15px -3px rgba(59, 130, 246, 0.3)"
       }}>
         <h1 style={{ 
           fontSize: "2.5rem", 
-          marginBottom: "8px",
+          marginBottom: "12px",
           fontWeight: 700,
           lineHeight: 1.2
         }}>
-          🧠 About Imperium
+          About Imperium
         </h1>
         <p style={{ 
           fontSize: "1.125rem",
-          opacity: 0.95,
-          fontStyle: "italic"
+          opacity: 0.95
         }}>
           First aid for consistency
         </p>
       </div>
       
-      <div style={{ maxWidth: "900px" }}>
+      {/* Feature Tiles */}
+      <div style={{ 
+        display: "grid", 
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", 
+        gap: 24,
+        marginBottom: 40
+      }}>
         <div style={{
           padding: "32px",
-          background: "rgba(255, 255, 255, 0.9)",
-          backdropFilter: "blur(10px)",
-          borderRadius: 16,
-          border: "1px solid rgba(59, 130, 246, 0.1)",
-          marginBottom: 24,
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+          background: "#ffffff",
+          borderRadius: "16px",
+          border: "1px solid #e5e7eb",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
         }}>
-          <p style={{ 
-            fontSize: "1.125rem", 
-            color: "#374151", 
-            marginBottom: 20, 
-            lineHeight: 1.8
-          }}>
-            At Imperial College London, students are surrounded by world-class opportunities — but also by pressure. 
-            Between fast-paced lectures, demanding coursework, and overflowing schedules, it's easy to lose track of 
-            whether you're really keeping up. <strong>Imperium</strong> was created to change that.
-          </p>
-          
-          <p style={{ 
-            fontSize: "1.125rem", 
-            color: "#374151", 
-            marginBottom: 20, 
-            lineHeight: 1.8
-          }}>
-            <strong>Imperium</strong> is a student-centred learning-analytics platform that helps you take command 
-            of your own progress. It transforms raw activity traces — like lecture attendance, Panopto viewing data, 
-            and interactions on EdStem or the LMS — into simple, meaningful insights. Instead of overwhelming graphs 
-            or cryptic metrics, Imperium answers a single question every week:
-          </p>
-          
           <div style={{
-            padding: "20px 24px",
-            background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
-            borderRadius: 12,
-            border: "2px solid rgba(59, 130, 246, 0.2)",
-            marginBottom: 24,
-            textAlign: "center"
+            fontSize: "40px",
+            marginBottom: "16px"
           }}>
-            <p style={{ 
-              fontSize: "1.5rem", 
-              color: "#1e40af", 
-              margin: 0,
+            🎯
+          </div>
+          <h3 style={{
+            fontSize: "1.25rem",
+            fontWeight: 600,
+            color: "#111827",
+            marginBottom: "12px"
+          }}>
+            The Problem
+          </h3>
+          <p style={{
+            fontSize: "0.9375rem",
+            color: "#6b7280",
+            lineHeight: 1.6
+          }}>
+            Students at Imperial College face intense pressure, fast-paced lectures, and demanding coursework. It's easy to lose track of whether you're really keeping up.
+          </p>
+        </div>
+
+        <div style={{
+          padding: "32px",
+          background: "#ffffff",
+          borderRadius: "16px",
+          border: "1px solid #e5e7eb",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+        }}>
+          <div style={{
+            fontSize: "40px",
+            marginBottom: "16px"
+          }}>
+            💡
+          </div>
+          <h3 style={{
+            fontSize: "1.25rem",
+            fontWeight: 600,
+            color: "#111827",
+            marginBottom: "12px"
+          }}>
+            Our Solution
+          </h3>
+          <p style={{
+            fontSize: "0.9375rem",
+            color: "#6b7280",
+            lineHeight: 1.6
+          }}>
+            Imperium transforms raw activity data into simple, meaningful insights. We answer one question every week: "How am I really doing?"
+          </p>
+        </div>
+
+        <div style={{
+          padding: "32px",
+          background: "#ffffff",
+          borderRadius: "16px",
+          border: "1px solid #e5e7eb",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+        }}>
+          <div style={{
+            fontSize: "40px",
+            marginBottom: "16px"
+          }}>
+            🤖
+          </div>
+          <h3 style={{
+            fontSize: "1.25rem",
+            fontWeight: 600,
+            color: "#111827",
+            marginBottom: "12px"
+          }}>
+            AI Nudges
+          </h3>
+          <p style={{
+            fontSize: "0.9375rem",
+            color: "#6b7280",
+            lineHeight: 1.6
+          }}>
+            Get personalized, empathetic reminders that help you stay consistent and catch up when needed. Each nudge is clear and transparent.
+          </p>
+        </div>
+      </div>
+
+      {/* How It Works */}
+      <div style={{
+        padding: "40px",
+        background: "#f9fafb",
+        borderRadius: "20px",
+        border: "1px solid #e5e7eb",
+        marginBottom: 40
+      }}>
+        <h2 style={{
+          fontSize: "1.5rem",
+          fontWeight: 600,
+          color: "#111827",
+          marginBottom: 24,
+          textAlign: "center"
+        }}>
+          How It Works
+        </h2>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 32
+        }}>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "2.5rem", marginBottom: 12 }}>📊</div>
+            <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "#111827", marginBottom: 8 }}>
+              Track Activity
+            </h3>
+            <p style={{ fontSize: "0.875rem", color: "#6b7280", lineHeight: 1.6 }}>
+              Lecture attendance, Panopto views, EdStem interactions
+            </p>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "2.5rem", marginBottom: 12 }}>📈</div>
+            <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "#111827", marginBottom: 8 }}>
+              Compare & Analyze
+            </h3>
+            <p style={{ fontSize: "0.875rem", color: "#6b7280", lineHeight: 1.6 }}>
+              See how your engagement compares to your cohort
+            </p>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "2.5rem", marginBottom: 12 }}>💬</div>
+            <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "#111827", marginBottom: 8 }}>
+              Get Nudged
+            </h3>
+            <p style={{ fontSize: "0.875rem", color: "#6b7280", lineHeight: 1.6 }}>
+              Receive gentle suggestions to stay on track
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Tech Stack */}
+      <div style={{
+        padding: "32px",
+        background: "#ffffff",
+        borderRadius: "16px",
+        border: "1px solid #e5e7eb",
+        boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+      }}>
+        <h2 style={{
+          fontSize: "1.5rem",
+          fontWeight: 600,
+          color: "#111827",
+          marginBottom: 20,
+          textAlign: "center"
+        }}>
+          Built for Clarity
+        </h2>
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+          gap: 24
+        }}>
+          <div>
+            <h3 style={{
+              fontSize: "1rem",
               fontWeight: 600,
-              fontStyle: "italic"
+              color: "#111827",
+              marginBottom: 8
             }}>
-              "How am I really doing?"
+              Backend
+            </h3>
+            <p style={{
+              fontSize: "0.875rem",
+              color: "#6b7280"
+            }}>
+              Python FastAPI, Neon PostgreSQL
             </p>
           </div>
-
-          <p style={{ 
-            fontSize: "1.125rem", 
-            color: "#374151", 
-            marginBottom: 20, 
-            lineHeight: 1.8
-          }}>
-            The system highlights how your engagement compares to your cohort, detects when activity dips below your 
-            personal average, and gently suggests ways to catch up — from rewatching a lecture to revisiting a key 
-            resource. Each nudge is clear, empathetic, and fully transparent, so you always understand why it was 
-            triggered and how to act on it.
-          </p>
-        </div>
-
-        <div style={{
-          padding: "32px",
-          background: "rgba(255, 255, 255, 0.9)",
-          backdropFilter: "blur(10px)",
-          borderRadius: 16,
-          border: "1px solid rgba(59, 130, 246, 0.1)",
-          marginBottom: 24,
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
-        }}>
-          <h2 style={{ 
-            fontSize: "1.75rem", 
-            marginBottom: 20, 
-            color: "#111827",
-            fontWeight: 600
-          }}>
-            🛠️ Built for Clarity
-          </h2>
-          
-          <p style={{ 
-            fontSize: "1rem", 
-            color: "#374151", 
-            marginBottom: 16, 
-            lineHeight: 1.8
-          }}>
-            Behind the scenes, Imperium brings together a Python FastAPI backend, a React + Streamlit frontend, and a 
-            Neon-hosted SQL database. An AI-powered <strong>Nudge Engine</strong> — built with Ollama — generates 
-            personalised, human-sounding reminders tuned to different tones ("motivational", "calm", "direct").
-          </p>
-
-          <p style={{ 
-            fontSize: "1rem", 
-            color: "#374151", 
-            marginBottom: 16, 
-            lineHeight: 1.8
-          }}>
-            All analytics are rule-based and explainable, ensuring fairness and privacy while still offering a touch of 
-            intelligence. What makes Imperium unique is its balance between data and empathy. We don't just measure 
-            engagement — we support consistency, turning data into small wins and self-awareness.
-          </p>
-
-          <div style={{
-            padding: "20px",
-            background: "#f9fafb",
-            borderRadius: 12,
-            border: "1px solid #e5e7eb",
-            marginTop: 20
-          }}>
-            <p style={{ 
-              fontSize: "0.9375rem", 
-              color: "#6b7280", 
-              margin: 0, 
-              lineHeight: 1.7,
-              fontStyle: "italic"
+          <div>
+            <h3 style={{
+              fontSize: "1rem",
+              fontWeight: 600,
+              color: "#111827",
+              marginBottom: 8
             }}>
-              Whether you're an undergraduate managing your first term or a postgraduate balancing research and 
-              coursework, Imperium offers a moment of clarity each week — helping you learn smarter, not harder.
+              Frontend
+            </h3>
+            <p style={{
+              fontSize: "0.875rem",
+              color: "#6b7280"
+            }}>
+              React, Streamlit, TypeScript, Firebase
+            </p>
+          </div>
+          <div>
+            <h3 style={{
+              fontSize: "1rem",
+              fontWeight: 600,
+              color: "#111827",
+              marginBottom: 8
+            }}>
+              AI Engine
+            </h3>
+            <p style={{
+              fontSize: "0.875rem",
+              color: "#6b7280"
+            }}>
+              Ollama-powered Nudge Engine
             </p>
           </div>
         </div>
-
-        <div style={{
-          padding: "32px",
-          background: "rgba(255, 255, 255, 0.9)",
-          backdropFilter: "blur(10px)",
-          borderRadius: 16,
-          border: "1px solid rgba(59, 130, 246, 0.1)",
-          marginBottom: 24,
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+        <p style={{
+          fontSize: "0.875rem",
+          color: "#6b7280",
+          marginTop: 24,
+          textAlign: "center",
+          fontStyle: "italic"
         }}>
-          <h2 style={{ 
-            fontSize: "1.75rem", 
-            marginBottom: 20, 
-            color: "#111827",
-            fontWeight: 600
-          }}>
-            👥 Built by DeepLearners
-          </h2>
-          
-          <p style={{ 
-            fontSize: "1rem", 
-            color: "#374151", 
-            marginBottom: 0, 
-            lineHeight: 1.8
-          }}>
-            Built by <strong>DeepLearners</strong> — a team of Imperial students — Imperium is our contribution to 
-            a calmer, more intentional learning experience.
-          </p>
-        </div>
-
-        <div style={{ 
-          padding: "24px 32px", 
-          background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
-          borderRadius: 16,
-          border: "1px solid rgba(59, 130, 246, 0.2)",
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
-        }}>
-          <p style={{ 
-            color: "#1e40af", 
-            margin: 0,
-            fontSize: "1rem",
-            fontWeight: 500
-          }}>
-            <strong>Tech Stack:</strong> Python FastAPI, React, Streamlit, TypeScript, Firebase, Neon PostgreSQL, Ollama
-          </p>
-        </div>
+          Built by DeepLearners — a team of Imperial students
+        </p>
       </div>
     </div>
   );

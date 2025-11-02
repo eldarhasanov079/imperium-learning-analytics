@@ -19,14 +19,13 @@ export default function Account() {
   }
 
   return (
-    <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+    <div>
       <div style={{
         background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
-        borderRadius: 16,
-        padding: "32px 40px",
-        marginBottom: 32,
+        borderRadius: "20px",
+        padding: "48px 40px",
+        marginBottom: "40px",
         color: "white",
-        boxShadow: "0 10px 15px -3px rgba(59, 130, 246, 0.3)"
       }}>
         <h1 style={{ 
           fontSize: "2.5rem", 
@@ -34,7 +33,7 @@ export default function Account() {
           fontWeight: 700,
           lineHeight: 1.2
         }}>
-          Account
+          Your Profile
         </h1>
         <p style={{ 
           fontSize: "1.125rem",
@@ -45,215 +44,262 @@ export default function Account() {
       </div>
 
       {error && (
-        <div
-          style={{
-            padding: "16px 20px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
-            borderRadius: 12,
-            color: "#dc2626",
-            marginBottom: 24,
-            fontSize: "0.9375rem"
-          }}
-        >
+        <div style={{
+          padding: "16px 20px",
+          background: "#fef2f2",
+          border: "1px solid #fecaca",
+          borderRadius: "12px",
+          color: "#dc2626",
+          marginBottom: 24,
+          fontSize: "0.9375rem"
+        }}>
           {error}
         </div>
       )}
 
       {currentUser && (
-        <div
-          style={{
+        <div style={{ 
+          display: "grid", 
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", 
+          gap: 24,
+          marginBottom: 24
+        }}>
+          {/* Basic Info Tile */}
+          <div style={{
             padding: "32px",
-            background: "rgba(255, 255, 255, 0.9)",
-            backdropFilter: "blur(10px)",
-            borderRadius: 16,
-            border: "1px solid rgba(59, 130, 246, 0.1)",
-            marginBottom: 24,
-            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
-          }}
-        >
-          <h2 style={{ 
-            fontSize: "1.5rem", 
-            marginBottom: 24, 
-            color: "#111827",
-            fontWeight: 600
+            background: "#ffffff",
+            borderRadius: "16px",
+            border: "1px solid #e5e7eb",
+            boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
           }}>
-            User Information
-          </h2>
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ 
-              fontWeight: 600, 
-              color: "#374151",
-              marginBottom: 6,
-              fontSize: "0.875rem",
-              textTransform: "uppercase",
-              letterSpacing: "0.5px"
+            <div style={{
+              fontSize: "32px",
+              marginBottom: "16px"
             }}>
-              Email
+              👤
             </div>
-            <div style={{ 
-              color: "#6b7280", 
+            <h2 style={{
               fontSize: "1.125rem",
-              wordBreak: "break-word"
+              fontWeight: 600,
+              color: "#111827",
+              marginBottom: 20
             }}>
-              {currentUser.email}
+              Basic Information
+            </h2>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{
+                fontSize: "0.875rem",
+                color: "#6b7280",
+                marginBottom: 6
+              }}>
+                Email
+              </div>
+              <div style={{
+                fontSize: "1rem",
+                color: "#111827",
+                wordBreak: "break-word"
+              }}>
+                {currentUser.email}
+              </div>
             </div>
-          </div>
-          
-          {dbUser && (
-            <>
-              {dbUser.full_name && (
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ 
-                    fontWeight: 600, 
-                    color: "#374151",
-                    marginBottom: 6,
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.5px"
-                  }}>
-                    Full Name
-                  </div>
-                  <div style={{ 
-                    color: "#6b7280",
-                    fontSize: "1rem"
-                  }}>
-                    {dbUser.full_name}
-                  </div>
-                </div>
-              )}
-              
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ 
-                  fontWeight: 600, 
-                  color: "#374151",
-                  marginBottom: 6,
+            {dbUser?.full_name && (
+              <div>
+                <div style={{
                   fontSize: "0.875rem",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px"
+                  color: "#6b7280",
+                  marginBottom: 6
+                }}>
+                  Full Name
+                </div>
+                <div style={{
+                  fontSize: "1rem",
+                  color: "#111827"
+                }}>
+                  {dbUser.full_name}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Academic Info Tile */}
+          {dbUser && (
+            <div style={{
+              padding: "32px",
+              background: "#ffffff",
+              borderRadius: "16px",
+              border: "1px solid #e5e7eb",
+              boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+            }}>
+              <div style={{
+                fontSize: "32px",
+                marginBottom: "16px"
+              }}>
+                🎓
+              </div>
+              <h2 style={{
+                fontSize: "1.125rem",
+                fontWeight: 600,
+                color: "#111827",
+                marginBottom: 20
+              }}>
+                Academic Information
+              </h2>
+              <div style={{ marginBottom: 16 }}>
+                <div style={{
+                  fontSize: "0.875rem",
+                  color: "#6b7280",
+                  marginBottom: 6
                 }}>
                   Role
                 </div>
-                <div style={{ 
-                  color: "#3b82f6",
+                <div style={{
                   fontSize: "1rem",
+                  color: "#3b82f6",
                   fontWeight: 500,
                   textTransform: "capitalize"
                 }}>
                   {dbUser.role || "student"}
                 </div>
               </div>
-              
-              {dbUser.student_id && (
-                <div style={{ marginBottom: 16 }}>
-                  <div style={{ 
-                    fontWeight: 600, 
-                    color: "#374151",
-                    marginBottom: 6,
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.5px"
-                  }}>
-                    Student ID
-                  </div>
-                  <div style={{ 
-                    color: "#6b7280",
-                    fontSize: "1rem"
+              <div>
+                <div style={{
+                  fontSize: "0.875rem",
+                  color: "#6b7280",
+                  marginBottom: 6
+                }}>
+                  Student ID
+                </div>
+                {dbUser.student_id ? (
+                  <div style={{
+                    fontSize: "1rem",
+                    color: "#111827",
+                    fontFamily: "monospace",
+                    fontWeight: 500
                   }}>
                     {dbUser.student_id}
                   </div>
-                </div>
-              )}
-            </>
+                ) : (
+                  <div style={{
+                    fontSize: "0.875rem",
+                    color: "#f59e0b",
+                    fontStyle: "italic"
+                  }}>
+                    Not assigned yet
+                  </div>
+                )}
+              </div>
+            </div>
           )}
-          
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ 
-              fontWeight: 600, 
-              color: "#374151",
-              marginBottom: 6,
-              fontSize: "0.875rem",
-              textTransform: "uppercase",
-              letterSpacing: "0.5px"
+
+          {/* Account Details Tile */}
+          <div style={{
+            padding: "32px",
+            background: "#ffffff",
+            borderRadius: "16px",
+            border: "1px solid #e5e7eb",
+            boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+          }}>
+            <div style={{
+              fontSize: "32px",
+              marginBottom: "16px"
             }}>
-              Firebase UID
+              📅
             </div>
-            <div style={{ 
-              color: "#6b7280", 
-              fontSize: "0.875rem", 
-              fontFamily: "monospace",
-              background: "#f9fafb",
-              padding: "8px 12px",
-              borderRadius: 8,
-              wordBreak: "break-all"
+            <h2 style={{
+              fontSize: "1.125rem",
+              fontWeight: 600,
+              color: "#111827",
+              marginBottom: 20
             }}>
-              {currentUser.uid}
-            </div>
-          </div>
-          
-          <div>
-            <div style={{ 
-              fontWeight: 600, 
-              color: "#374151",
-              marginBottom: 6,
-              fontSize: "0.875rem",
-              textTransform: "uppercase",
-              letterSpacing: "0.5px"
-            }}>
-              Account Created
-            </div>
-            <div style={{ 
-              color: "#6b7280",
-              fontSize: "1rem"
-            }}>
-              {currentUser.metadata.creationTime
-                ? new Date(currentUser.metadata.creationTime).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })
-                : "N/A"}
-            </div>
-          </div>
-          
-          {dbUser && dbUser.last_login_at && (
-            <div style={{ marginTop: 16 }}>
-              <div style={{ 
-                fontWeight: 600, 
-                color: "#374151",
-                marginBottom: 6,
+              Account Details
+            </h2>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{
                 fontSize: "0.875rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.5px"
-              }}>
-                Last Login
-              </div>
-              <div style={{ 
                 color: "#6b7280",
-                fontSize: "1rem"
+                marginBottom: 6
               }}>
-                {new Date(dbUser.last_login_at).toLocaleString('en-US')}
+                Account Created
+              </div>
+              <div style={{
+                fontSize: "0.9375rem",
+                color: "#111827"
+              }}>
+                {currentUser.metadata.creationTime
+                  ? new Date(currentUser.metadata.creationTime).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })
+                  : "N/A"}
               </div>
             </div>
-          )}
+            {dbUser?.last_login_at && (
+              <div>
+                <div style={{
+                  fontSize: "0.875rem",
+                  color: "#6b7280",
+                  marginBottom: 6
+                }}>
+                  Last Login
+                </div>
+                <div style={{
+                  fontSize: "0.9375rem",
+                  color: "#111827"
+                }}>
+                  {new Date(dbUser.last_login_at).toLocaleString('en-US')}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
-      <div
-        style={{
+      {/* Firebase UID Tile */}
+      {currentUser && (
+        <div style={{
           padding: "32px",
-          background: "rgba(255, 255, 255, 0.9)",
-          backdropFilter: "blur(10px)",
-          borderRadius: 16,
-          border: "1px solid rgba(59, 130, 246, 0.1)",
-          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
-        }}
-      >
-        <h2 style={{ 
-          fontSize: "1.5rem", 
-          marginBottom: 20, 
+          background: "#ffffff",
+          borderRadius: "16px",
+          border: "1px solid #e5e7eb",
+          boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)",
+          marginBottom: 24
+        }}>
+          <h2 style={{
+            fontSize: "1.125rem",
+            fontWeight: 600,
+            color: "#111827",
+            marginBottom: 12
+          }}>
+            Firebase UID
+          </h2>
+          <div style={{
+            color: "#6b7280",
+            fontSize: "0.875rem",
+            fontFamily: "monospace",
+            background: "#f9fafb",
+            padding: "12px 16px",
+            borderRadius: "8px",
+            wordBreak: "break-all"
+          }}>
+            {currentUser.uid}
+          </div>
+        </div>
+      )}
+
+      {/* Logout Action */}
+      <div style={{
+        padding: "32px",
+        background: "#ffffff",
+        borderRadius: "16px",
+        border: "1px solid #e5e7eb",
+        boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.1)"
+      }}>
+        <h2 style={{
+          fontSize: "1.125rem",
+          fontWeight: 600,
           color: "#111827",
-          fontWeight: 600
+          marginBottom: 20
         }}>
           Account Actions
         </h2>
@@ -262,30 +308,24 @@ export default function Account() {
           disabled={loading}
           style={{
             padding: "14px 28px",
-            background: loading 
-              ? "#9ca3af" 
-              : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
+            background: loading ? "#9ca3af" : "#dc2626",
             color: "white",
             border: "none",
-            borderRadius: 12,
+            borderRadius: "12px",
             fontSize: "1rem",
             fontWeight: 600,
             cursor: loading ? "not-allowed" : "pointer",
-            boxShadow: loading 
-              ? "none" 
-              : "0 4px 6px -1px rgba(220, 38, 38, 0.3)",
+            boxShadow: loading ? "none" : "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
             transition: "all 0.2s ease"
           }}
           onMouseEnter={(e) => {
             if (!loading) {
-              e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 6px 8px -1px rgba(220, 38, 38, 0.4)";
+              e.currentTarget.style.background = "#b91c1c";
             }
           }}
           onMouseLeave={(e) => {
             if (!loading) {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 6px -1px rgba(220, 38, 38, 0.3)";
+              e.currentTarget.style.background = "#dc2626";
             }
           }}
         >

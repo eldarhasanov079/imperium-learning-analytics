@@ -123,7 +123,14 @@ if [ ! -f ".venv/bin/streamlit" ] && [ ! -f ".venv/Scripts/streamlit.exe" ]; the
     }
 fi
 
-streamlit run app.py --server.port 8501 --server.headless true > /tmp/streamlit.log 2>&1 &
+streamlit run app.py \
+  --server.port 8501 \
+  --server.headless true \
+  --server.address 0.0.0.0 \
+  --server.enableCORS true \
+  --server.enableXsrfProtection false \
+  --browser.gatherUsageStats false \
+  > /tmp/streamlit.log 2>&1 &
 STREAMLIT_PID=$!
 echo "   Streamlit running (PID: $STREAMLIT_PID) → http://localhost:8501"
 

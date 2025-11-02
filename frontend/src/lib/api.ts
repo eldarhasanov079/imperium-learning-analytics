@@ -13,6 +13,15 @@ export async function getWeekly(module_id?: string, week?: number) {
   return res.json();
 }
 
+// Get user modules based on p_id
+export async function getUserModules(firebase_uid: string) {
+  const res = await fetch(`${API}/engagement/modules?firebase_uid=${encodeURIComponent(firebase_uid)}`);
+  if (!res.ok) {
+    throw new Error(`Failed to get modules: ${res.statusText}`);
+  }
+  return res.json();
+}
+
 // Auth API calls
 export async function syncUser(
   firebase_uid: string,
@@ -21,6 +30,7 @@ export async function syncUser(
   photo_url?: string,
   email_verified?: boolean
 ) {
+  console.log(`[API] Syncing user: ${firebase_uid} (${email})`);
   const res = await fetch(`${API}/auth/sync`, {
     method: "POST",
     headers: {
@@ -34,20 +44,39 @@ export async function syncUser(
       email_verified,
     }),
   });
+  
+  console.log(`[API] Sync response status: ${res.status}`);
+  
   if (!res.ok) {
     const errorText = await res.text();
-    console.error("Sync user error:", errorText);
-    throw new Error(`Failed to sync user: ${res.statusText}`);
+    console.error("❌ Sync user error:", {
+      status: res.status,
+      statusText: res.statusText,
+      body: errorText
+    });
+    throw new Error(`Failed to sync user: ${res.status} ${res.statusText} - ${errorText}`);
   }
-  return res.json();
+  
+  const result = await res.json();
+  console.log(`[API] Sync successful, p_id: ${result?.user?.student_id || 'NOT ASSIGNED'}`);
+  return result;
 }
 
 export async function getCurrentUser(firebase_uid: string) {
-  const res = await fetch(`${API}/auth/me?firebase_uid=${firebase_uid}`);
+  console.log(`[API] Fetching user: ${firebase_uid}`);
+  const res = await fetch(`${API}/auth/me?firebase_uid=${encodeURIComponent(firebase_uid)}`);
+  
+  console.log(`[API] Get user response status: ${res.status}`);
+  
   if (!res.ok) {
-    throw new Error(`Failed to get user: ${res.statusText}`);
+    const errorText = await res.text();
+    console.error(`[API] Get user error: ${res.status} ${res.statusText} - ${errorText}`);
+    throw new Error(`Failed to get user: ${res.status} ${res.statusText}`);
   }
-  return res.json();
+  
+  const user = await res.json();
+  console.log(`[API] User found, p_id: ${user?.student_id || 'NOT ASSIGNED'}`);
+  return user;
 }
 
 export async function updateUser(firebase_uid: string, updates: {
