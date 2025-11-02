@@ -6,15 +6,15 @@ avg_interactions = pd.read_csv("./avg_interactions_per_lms.csv", dtype={"LMS_ITE
 
 def fetch_all_lms_on_module_items(module_id: str, df: pd.DataFrame):
     """
-    Return all LMS items associated with a given module_instance_id.
+    Return all LMS_ITEM_ID values associated with a given module_instance_id.
     """
     # Make sure columns are strings
     for c in ("LMS_ITEM_ID", "MODULE_INSTANCE_ID"):
         if c in df.columns:
             df[c] = df[c].astype(str)
 
-    # Filter rows that match the given module_id
-    module_items = df[df["MODULE_INSTANCE_ID"] == module_id]
+    # Filter and return as a list
+    module_items = df.loc[df["MODULE_INSTANCE_ID"] == module_id, "LMS_ITEM_ID"].tolist()
 
     return module_items
 
