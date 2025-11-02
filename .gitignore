@@ -14,6 +14,7 @@ data/
 *.yaml
 config/keys.*
 config/*.env
+*.venv
 
 # Python cache
 __pycache__/

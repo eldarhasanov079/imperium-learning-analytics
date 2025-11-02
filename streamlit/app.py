@@ -6,6 +6,65 @@ import time
 
 API = os.getenv("API_URL", "http://localhost:8000/api")
 
+# Path to CSV files
+CSV_BASE_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
+
+@st.cache_data
+def load_lms_item_dim():
+    """Load LMS item dimension CSV with caching."""
+    csv_path = os.path.join(CSV_BASE_PATH, "la_dataset_lms_item_dim.csv")
+    if os.path.exists(csv_path):
+        df = pd.read_csv(csv_path, dtype={"LMS_ITEM_ID": str, "MODULE_INSTANCE_ID": str})
+        return df
+    return pd.DataFrame()
+
+@st.cache_data
+def load_avg_interactions():
+    """Load average interactions CSV with caching."""
+    csv_path = os.path.join(CSV_BASE_PATH, "avg_interactions_per_lms.csv")
+    if os.path.exists(csv_path):
+        df = pd.read_csv(csv_path, dtype={"LMS_ITEM_ID": str})
+        return df
+    return pd.DataFrame()
+
+def get_module_lms_items(module_id: str, lms_dim_df: pd.DataFrame, avg_interactions_df: pd.DataFrame):
+    """
+    Get all LMS items for a module with their type, group, and average interactions.
+    Returns a DataFrame with columns: Item ID, Type, Group, Avg Interactions
+    """
+    # Ensure string types for matching
+    lms_dim_df["MODULE_INSTANCE_ID"] = lms_dim_df["MODULE_INSTANCE_ID"].astype(str)
+    avg_interactions_df["LMS_ITEM_ID"] = avg_interactions_df["LMS_ITEM_ID"].astype(str)
+    
+    # Filter items for this module
+    module_items = lms_dim_df[lms_dim_df["MODULE_INSTANCE_ID"] == str(module_id)].copy()
+    
+    if module_items.empty:
+        return pd.DataFrame(columns=["Item ID", "Type", "Group", "Avg Interactions"])
+    
+    # Merge with average interactions
+    module_items["LMS_ITEM_ID"] = module_items["LMS_ITEM_ID"].astype(str)
+    result = module_items.merge(
+        avg_interactions_df,
+        left_on="LMS_ITEM_ID",
+        right_on="LMS_ITEM_ID",
+        how="left"
+    )
+    
+    # Fill missing interactions with 0
+    result["AVG_INTERACTION_COUNT"] = result["AVG_INTERACTION_COUNT"].fillna(0.0)
+    
+    # Select and rename columns for display
+    result = result[["LMS_ITEM_ID", "TYPE_LABEL", "GROUP_LABEL", "AVG_INTERACTION_COUNT"]].copy()
+    result = result.rename(columns={
+        "LMS_ITEM_ID": "Item ID",
+        "TYPE_LABEL": "Type",
+        "GROUP_LABEL": "Group",
+        "AVG_INTERACTION_COUNT": "Avg Interactions"
+    })
+    
+    return result
+
 st.set_page_config(
     page_title="Imperium Analytics",
     layout="wide",
@@ -507,7 +566,7 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
     
     analytics = st.session_state.module_analytics.get(analytics_key) if analytics_key in st.session_state.module_analytics else None
     
-    # Display selected module info above week tabs
+    # Display selected module info
     st.header(f"📘 {module_id}")
     info_col1, info_col2, info_col3 = st.columns([2, 1, 1])
     with info_col1:
@@ -523,107 +582,112 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
     
     st.markdown("---")
     
-    # Show overall module analytics (not week-specific for now)
-    if analytics:
-        video_data = analytics.get("video_activity", {})
-        lms_data = analytics.get("lms_activity", {})
-        cohort_data = analytics.get("cohort_comparison", {})
-        
-        # Check if there's any data at all
-        has_video_data = video_data.get("total_views", 0) > 0
-        has_lms_data = lms_data.get("total_sessions", 0) > 0
-        has_any_data = has_video_data or has_lms_data
-        
-        if not has_any_data:
-            # Show helpful message for no data
-            st.info("""
-            **📊 No Activity Data Yet**
+    # Main tab switcher: Engagement vs Tasks
+    engagement_tab, tasks_tab = st.tabs(["📊 Engagement", "📋 Tasks"])
+    
+    # ========== ENGAGEMENT TAB ==========
+    with engagement_tab:
+        # Show overall module analytics (not week-specific for now)
+        if analytics:
+            video_data = analytics.get("video_activity", {})
+            lms_data = analytics.get("lms_activity", {})
+            cohort_data = analytics.get("cohort_comparison", {})
             
-            This module doesn't have any recorded activity yet. This could mean:
-            - You haven't interacted with this module's videos or LMS resources yet
-            - The module is newly enrolled and activity tracking hasn't started
-            - This is a test account with no historical data
+            # Check if there's any data at all
+            has_video_data = video_data.get("total_views", 0) > 0
+            has_lms_data = lms_data.get("total_sessions", 0) > 0
+            has_any_data = has_video_data or has_lms_data
             
-            Once you start viewing videos or interacting with LMS content, your analytics will appear here!
-            """)
-            st.markdown("---")
-        
-        # Key Metrics Row
-        st.subheader("📊 Key Metrics")
-        metric_col1, metric_col2, metric_col3, metric_col4, metric_col5 = st.columns(5)
-        
-        with metric_col1:
-            st.metric("Video Views", f"{video_data.get('total_views', 0):,}", 
-                     delta=f"{video_data.get('unique_videos', 0)} unique")
-        with metric_col2:
-            total_hours = video_data.get("total_minutes", 0) / 60
-            st.metric("Video Time", f"{total_hours:.1f} hours", 
-                     delta=f"{video_data.get('videos_completed', 0)} completed")
-        with metric_col3:
-            sessions = lms_data.get('total_sessions', 0)
-            active_days = lms_data.get('active_days', 0)
-            is_module_specific = lms_data.get('is_module_specific', True)
-            delta_label = f"{active_days} active days"
-            if not is_module_specific and sessions > 0:
-                delta_label += " (overall)"
-            st.metric("LMS Sessions", f"{sessions:,}", delta=delta_label)
-        with metric_col4:
-            interactions = lms_data.get('total_interactions', 0)
-            avg_per_session = lms_data.get('avg_interactions_per_session', 0)
-            is_module_specific = lms_data.get('is_module_specific', True)
-            delta_label = f"{avg_per_session:.1f}/session"
-            if not is_module_specific and interactions > 0:
-                delta_label += " (overall)"
-            st.metric("Interactions", f"{interactions:,}", delta=delta_label)
-        with metric_col5:
-            # Show cohort size instead of percentile
-            cohort_size = cohort_data.get("overall", {}).get("cohort_size", 0)
-            cohort_avg = cohort_data.get("overall", {}).get("cohort_avg_interactions", 0)
-            if cohort_size > 0:
-                st.metric("Cohort", f"{cohort_size:,} students", 
-                         delta=f"Avg: {cohort_avg:.1f} interactions/week")
-            else:
-                st.metric("Cohort", "N/A", delta="No cohort data")
-        
-        st.markdown("---")
-        
-        # Charts Row - only show if there's data
-        if has_any_data:
-            chart_col1, chart_col2 = st.columns(2)
-            
-            with chart_col1:
-                st.write("**📹 Video Activity Over Time**")
-                video_weekly = video_data.get("views_by_week", [])
-                if video_weekly:
-                    video_df = pd.DataFrame(video_weekly)
-                    video_df["week"] = video_df["week"].astype(int)
-                    video_chart_df = pd.DataFrame({
-                        "Week": video_df["week"],
-                        "Views": video_df["views"],
-                        "Minutes": video_df["minutes"]
-                    })
-                    st.line_chart(video_chart_df.set_index("Week"), height=400, use_container_width=True)
-                else:
-                    st.info("No video activity data available")
+            if not has_any_data:
+                # Show helpful message for no data
+                st.info("""
+                **📊 No Activity Data Yet**
                 
-                st.write("**📚 Video Completion Rate**")
-                total_videos = video_data.get("unique_videos", 0)
-                completed_videos = video_data.get("videos_completed", 0)
-                if total_videos > 0:
-                    completion_pct = (completed_videos / total_videos) * 100
-                    completion_df = pd.DataFrame({
-                        "Status": ["Completed (≥80%)", "In Progress", "Not Started"],
-                        "Count": [
-                            completed_videos,
-                            video_data.get("total_views", 0) - completed_videos,
-                            max(0, total_videos - video_data.get("total_views", 0))
-                        ]
-                    })
-                    st.bar_chart(completion_df.set_index("Status"), height=200, use_container_width=True)
-                    st.caption(f"{completion_pct:.1f}% completion rate")
-                else:
-                    st.info("No videos in this module")
+                This module doesn't have any recorded activity yet. This could mean:
+                - You haven't interacted with this module's videos or LMS resources yet
+                - The module is newly enrolled and activity tracking hasn't started
+                - This is a test account with no historical data
+                
+                Once you start viewing videos or interacting with LMS content, your analytics will appear here!
+                """)
+                st.markdown("---")
             
+            # Key Metrics Row
+            st.subheader("📊 Key Metrics")
+            metric_col1, metric_col2, metric_col3, metric_col4, metric_col5 = st.columns(5)
+            
+            with metric_col1:
+                st.metric("Video Views", f"{video_data.get('total_views', 0):,}", 
+                         delta=f"{video_data.get('unique_videos', 0)} unique")
+            with metric_col2:
+                total_hours = video_data.get("total_minutes", 0) / 60
+                st.metric("Video Time", f"{total_hours:.1f} hours", 
+                         delta=f"{video_data.get('videos_completed', 0)} completed")
+            with metric_col3:
+                sessions = lms_data.get('total_sessions', 0)
+                active_days = lms_data.get('active_days', 0)
+                is_module_specific = lms_data.get('is_module_specific', True)
+                delta_label = f"{active_days} active days"
+                if not is_module_specific and sessions > 0:
+                    delta_label += " (overall)"
+                st.metric("LMS Sessions", f"{sessions:,}", delta=delta_label)
+            with metric_col4:
+                interactions = lms_data.get('total_interactions', 0)
+                avg_per_session = lms_data.get('avg_interactions_per_session', 0)
+                is_module_specific = lms_data.get('is_module_specific', True)
+                delta_label = f"{avg_per_session:.1f}/session"
+                if not is_module_specific and interactions > 0:
+                    delta_label += " (overall)"
+                st.metric("Interactions", f"{interactions:,}", delta=delta_label)
+            with metric_col5:
+                # Show cohort size instead of percentile
+                cohort_size = cohort_data.get("overall", {}).get("cohort_size", 0)
+                cohort_avg = cohort_data.get("overall", {}).get("cohort_avg_interactions", 0)
+                if cohort_size > 0:
+                    st.metric("Cohort", f"{cohort_size:,} students", 
+                             delta=f"Avg: {cohort_avg:.1f} interactions/week")
+                else:
+                    st.metric("Cohort", "N/A", delta="No cohort data")
+            
+            st.markdown("---")
+            
+            # Charts Row - only show if there's data
+            if has_any_data:
+                chart_col1, chart_col2 = st.columns(2)
+                
+                with chart_col1:
+                    st.write("**📹 Video Activity Over Time**")
+                    video_weekly = video_data.get("views_by_week", [])
+                    if video_weekly:
+                        video_df = pd.DataFrame(video_weekly)
+                        video_df["week"] = video_df["week"].astype(int)
+                        video_chart_df = pd.DataFrame({
+                            "Week": video_df["week"],
+                            "Views": video_df["views"],
+                            "Minutes": video_df["minutes"]
+                        })
+                        st.line_chart(video_chart_df.set_index("Week"), height=400, use_container_width=True)
+                    else:
+                        st.info("No video activity data available")
+                    
+                    st.write("**📚 Video Completion Rate**")
+                    total_videos = video_data.get("unique_videos", 0)
+                    completed_videos = video_data.get("videos_completed", 0)
+                    if total_videos > 0:
+                        completion_pct = (completed_videos / total_videos) * 100
+                        completion_df = pd.DataFrame({
+                            "Status": ["Completed (≥80%)", "In Progress", "Not Started"],
+                            "Count": [
+                                completed_videos,
+                                video_data.get("total_views", 0) - completed_videos,
+                                max(0, total_videos - video_data.get("total_views", 0))
+                            ]
+                        })
+                        st.bar_chart(completion_df.set_index("Status"), height=200, use_container_width=True)
+                        st.caption(f"{completion_pct:.1f}% completion rate")
+                    else:
+                        st.info("No videos in this module")
+                
                 with chart_col2:
                     st.write("**💻 LMS Interactions Over Time**")
                     lms_weekly = lms_data.get("interactions_by_week", [])
@@ -638,360 +702,369 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
                         st.line_chart(lms_chart_df.set_index("Week"), height=400, use_container_width=True)
                     else:
                         st.info("No LMS interaction data available")
-                
-                st.write("**📊 Cohort Comparison**")
-                cohort_weekly = cohort_data.get("by_week", [])
-                overall_cohort = cohort_data.get("overall", {})
-                
-                # Show overall cohort stats prominently
-                if overall_cohort.get("cohort_size", 0) > 0:
-                    cohort_size = overall_cohort.get("cohort_size", 0)
-                    cohort_avg = overall_cohort.get("cohort_avg_interactions", 0)
-                    user_total = overall_cohort.get("user_total_interactions", 0)
                     
-                    cohort_stats_col1, cohort_stats_col2, cohort_stats_col3 = st.columns(3)
-                    with cohort_stats_col1:
-                        st.metric("Cohort Size", f"{cohort_size:,}", help="Number of students in your cohort")
-                    with cohort_stats_col2:
-                        st.metric("Cohort Avg/Week", f"{cohort_avg:.1f}", help="Average interactions per week for cohort")
-                    with cohort_stats_col3:
-                        diff = user_total - (cohort_avg * len(cohort_weekly) if cohort_weekly else cohort_avg)
-                        diff_pct = (diff / (cohort_avg * len(cohort_weekly)) * 100) if cohort_weekly and cohort_avg > 0 else 0
-                        st.metric("Your Total", f"{user_total:,}", 
-                                 delta=f"{'+' if diff >= 0 else ''}{diff:.0f} ({'+' if diff_pct >= 0 else ''}{diff_pct:.1f}%)")
-                    st.markdown("---")
-                
-                if cohort_weekly and len(cohort_weekly) > 0:
-                    # Build comparison DataFrame from cohort_weekly (which has user and cohort data together)
-                    comparison_data = []
-                    for week_data in cohort_weekly:
-                        comparison_data.append({
-                            "Week": int(week_data.get("week", 0)),
-                            "Your Interactions": week_data.get("user_interactions", 0),
-                            "Cohort Average": week_data.get("cohort_avg_interactions", 0)
-                        })
+                    st.write("**📊 Cohort Comparison**")
+                    cohort_weekly = cohort_data.get("by_week", [])
+                    overall_cohort = cohort_data.get("overall", {})
                     
-                    if comparison_data:
-                        comparison_df = pd.DataFrame(comparison_data)
-                        comparison_df = comparison_df.sort_values("Week")
-                        st.line_chart(comparison_df.set_index("Week"), height=350, use_container_width=True)
-                        st.caption(f"📊 Weekly comparison across {len(cohort_weekly)} weeks")
-                    else:
-                        st.info("No cohort comparison data available")
-                else:
-                    if overall_cohort.get("cohort_size", 0) == 0:
-                        st.info("Cohort comparison data not available for this module")
-                    else:
-                        st.info("No weekly cohort breakdown available (only overall stats shown above)")
-        
-        st.markdown("---")
-        
-        # Productivity Insights - only show if there's data
-        if has_any_data:
-            insight_col1, insight_col2 = st.columns(2)
-            
-            with insight_col1:
-                st.write("**💡 Productivity Insights**")
-                
-                # Video insights
-                if video_data.get("total_minutes", 0) > 0:
-                    avg_per_view = video_data.get("avg_minutes_per_view", 0)
-                    if avg_per_view > 20:
-                        st.success(f"✅ Strong video engagement: averaging {avg_per_view:.1f} minutes per view")
-                    elif avg_per_view > 10:
-                        st.info(f"📹 Good video watching habits: {avg_per_view:.1f} minutes per view")
-                    else:
-                        st.warning(f"⚠️ Consider watching videos more thoroughly (currently {avg_per_view:.1f} min/view)")
-                else:
-                    st.info("💡 Start watching module videos to see insights here")
-                
-                # LMS insights
-                if lms_data.get("active_days", 0) > 0:
-                    sessions_per_day = lms_data.get("avg_sessions_per_day", 0)
-                    if sessions_per_day > 2:
-                        st.success(f"✅ Consistent LMS usage: {sessions_per_day:.1f} sessions per active day")
-                    elif sessions_per_day > 1:
-                        st.info(f"💻 Regular LMS activity: {sessions_per_day:.1f} sessions per active day")
-                    else:
-                        st.warning(f"⚠️ Could increase LMS engagement frequency")
-                else:
-                    st.info("💡 Start using LMS resources to see insights here")
-            
-            with insight_col2:
-                st.write("**📈 Engagement Breakdown**")
-                
-                engagement_score = analytics.get("engagement_score", 0)
-                
-                # Engagement score breakdown
-                st.metric("Overall Engagement", f"{engagement_score:.1f}/100")
-                if engagement_score >= 80:
-                    st.success("🎯 Excellent engagement level!")
-                elif engagement_score >= 60:
-                    st.info("👍 Good engagement, keep it up!")
-                elif engagement_score > 0:
-                    st.warning("💪 Room for improvement")
-                else:
-                    st.info("📊 Start engaging with course content to build your engagement score")
-        
-        # Activity Timeline
-        st.markdown("---")
-        st.write("**📅 Activity Timeline**")
-        timeline_col1, timeline_col2 = st.columns(2)
-        
-        with timeline_col1:
-            if video_data.get("first_view_date"):
-                st.write(f"**First Video View:** {video_data.get('first_view_date')}")
-            if video_data.get("last_view_date"):
-                st.write(f"**Latest Video View:** {video_data.get('last_view_date')}")
-        
-        with timeline_col2:
-            if lms_data.get("first_active_date"):
-                st.write(f"**First LMS Activity:** {lms_data.get('first_active_date')}")
-            if lms_data.get("last_active_date"):
-                st.write(f"**Latest LMS Activity:** {lms_data.get('last_active_date')}")
-    
-    else:
-        # Fallback to week tabs if no analytics
-        st.info("📊 Analytics are being loaded or not available for this module")
-        st.markdown("---")
-        
-    # Create week tabs horizontally (Week 1, Week 2, ... Week 16)
-    num_weeks = 16
-    week_tabs = st.tabs([f"Week {i}" for i in range(1, num_weeks + 1)])
-    
-    # Prepare analytics data for week tabs (if available)
-    if analytics:
-        video_data = analytics.get("video_activity", {})
-        lms_data = analytics.get("lms_activity", {})
-        cohort_data = analytics.get("cohort_comparison", {})
-        video_weekly = video_data.get("views_by_week", [])
-        lms_weekly = lms_data.get("interactions_by_week", [])
-        cohort_weekly = cohort_data.get("by_week", [])
-    else:
-        video_weekly = []
-        lms_weekly = []
-        cohort_weekly = []
-    
-    # Display content for each week tab (with real data if available)
-    for week_idx, week_tab in enumerate(week_tabs, start=1):
-        with week_tab:
-            # Week header
-            st.header(f"📅 Week {week_idx} Analytics")
-            st.caption(f"Module: {module_id} | Term: {term}")
-            
-            if analytics:
-                # Find data for this specific week (data already prepared above)
-                week_video = next((w for w in video_weekly if int(w.get("week", 0)) == week_idx), None)
-                week_lms = next((w for w in lms_weekly if int(w.get("week", 0)) == week_idx), None)
-                week_cohort = next((w for w in cohort_weekly if abs(w.get("week", 0) - week_idx) < 0.5), None)  # Match term_week (may be float)
-                
-                # Get previous week data for week-over-week comparison
-                prev_week_video = next((w for w in video_weekly if int(w.get("week", 0)) == week_idx - 1), None)
-                prev_week_lms = next((w for w in lms_weekly if int(w.get("week", 0)) == week_idx - 1), None)
-                
-                # Calculate week-over-week changes
-                video_views = week_video.get("views", 0) if week_video else 0
-                video_minutes = week_video.get("minutes", 0) if week_video else 0
-                prev_views = prev_week_video.get("views", 0) if prev_week_video else 0
-                prev_minutes = prev_week_video.get("minutes", 0) if prev_week_video else 0
-                
-                views_change = ((video_views - prev_views) / prev_views * 100) if prev_views > 0 else None
-                minutes_change = ((video_minutes - prev_minutes) / prev_minutes * 100) if prev_minutes > 0 else None
-                
-                lms_sessions = week_lms.get("sessions", 0) if week_lms else 0
-                lms_interactions = week_lms.get("interactions", 0) if week_lms else 0
-                prev_sessions = prev_week_lms.get("sessions", 0) if prev_week_lms else 0
-                prev_interactions = prev_week_lms.get("interactions", 0) if prev_week_lms else 0
-                
-                sessions_change = ((lms_sessions - prev_sessions) / prev_sessions * 100) if prev_sessions > 0 else None
-                interactions_change = ((lms_interactions - prev_interactions) / prev_interactions * 100) if prev_interactions > 0 else None
-                
-                # Week-specific metrics with WoW comparisons
-                metrics_row = st.columns(5)
-                
-                with metrics_row[0]:
-                    if week_video:
-                        delta_text = f"{views_change:+.1f}%" if views_change is not None else None
-                        st.metric("Video Views", f"{video_views}", 
-                                 delta=delta_text,
-                                 help=f"{video_minutes:.1f} minutes watched")
-                    else:
-                        st.metric("Video Views", "0", delta="No activity")
-                
-                with metrics_row[1]:
-                    if week_lms:
-                        delta_text = f"{sessions_change:+.1f}%" if sessions_change is not None else None
-                        st.metric("LMS Sessions", f"{lms_sessions}", 
-                                 delta=delta_text,
-                                 help=f"Active engagement sessions")
-                    else:
-                        st.metric("LMS Sessions", "0", delta="No activity")
-                
-                with metrics_row[2]:
-                    if week_lms:
-                        delta_text = f"{interactions_change:+.1f}%" if interactions_change is not None else None
-                        st.metric("LMS Interactions", f"{lms_interactions}", 
-                                 delta=delta_text,
-                                 help=f"Total interactions this week")
-                    else:
-                        st.metric("LMS Interactions", "0", delta="No activity")
-                
-                with metrics_row[3]:
-                    if week_lms and week_cohort:
-                        user_interactions = week_lms.get("interactions", 0)
-                        cohort_avg = week_cohort.get("cohort_avg_interactions", 0)
-                        diff = user_interactions - cohort_avg
-                        diff_pct = (diff / cohort_avg * 100) if cohort_avg > 0 else 0
-                        st.metric("vs Cohort Avg", f"{user_interactions}", 
-                                 delta=f"{'+' if diff >= 0 else ''}{diff:.1f} ({'+' if diff_pct >= 0 else ''}{diff_pct:.1f}%)",
-                                 help=f"Cohort average: {cohort_avg:.1f}")
-                    else:
-                        st.metric("vs Cohort Avg", "N/A", delta="No cohort data")
-                
-                with metrics_row[4]:
-                    if week_cohort:
-                        cohort_size = week_cohort.get("cohort_size", 0)
-                        cohort_avg = week_cohort.get("cohort_avg_interactions", 0)
-                        st.metric("Cohort", f"{cohort_size} students", 
-                                 delta=f"Avg: {cohort_avg:.1f} interactions",
-                                 help=f"Cohort size and average")
-                    else:
-                        st.metric("Cohort", "N/A", delta="No data")
-                
-                st.markdown("---")
-                
-                # Week-by-week visualizations
-                if week_lms or week_video:
-                    st.write("**📈 Week {week_idx} Activity Breakdown**".format(week_idx=week_idx))
-                    week_chart_col1, week_chart_col2 = st.columns(2)
-                    
-                    with week_chart_col1:
-                        if week_video:
-                            video_week_data = pd.DataFrame({
-                                "Metric": ["Views", "Minutes Watched"],
-                                "Value": [
-                                    week_video.get("views", 0),
-                                    week_video.get("minutes", 0)
-                                ]
-                            })
-                            st.bar_chart(video_week_data.set_index("Metric"), height=300, use_container_width=True)
-                            # Show week-over-week comparison
-                            if prev_week_video:
-                                if views_change is not None:
-                                    change_emoji = "📈" if views_change > 0 else "📉" if views_change < 0 else "➡️"
-                                    st.caption(f"📹 Video Activity | {change_emoji} Views: {views_change:+.1f}% | Minutes: {minutes_change:+.1f}%" if minutes_change is not None else f"📹 Video Activity | {change_emoji} Views: {views_change:+.1f}%")
-                                else:
-                                    st.caption(f"📹 Video Activity")
-                            else:
-                                st.caption(f"📹 Video Activity")
-                        else:
-                            st.info("No video activity this week")
-                    
-                    with week_chart_col2:
-                        if week_lms:
-                            # Show Sessions and Interactions as separate metrics
-                            lms_week_data = pd.DataFrame({
-                                "Metric": ["Sessions", "Interactions"],
-                                "Value": [
-                                    week_lms.get("sessions", 0),
-                                    week_lms.get("interactions", 0)
-                                ]
-                            })
-                            st.bar_chart(lms_week_data.set_index("Metric"), height=300, use_container_width=True)
-                            # Show week-over-week comparison
-                            if prev_week_lms:
-                                if sessions_change is not None or interactions_change is not None:
-                                    session_change_emoji = "📈" if (sessions_change and sessions_change > 0) else "📉" if (sessions_change and sessions_change < 0) else "➡️"
-                                    interaction_change_emoji = "📈" if (interactions_change and interactions_change > 0) else "📉" if (interactions_change and interactions_change < 0) else "➡️"
-                                    change_text = f"{session_change_emoji} Sessions: {sessions_change:+.1f}%" if sessions_change is not None else ""
-                                    change_text += f" | {interaction_change_emoji} Interactions: {interactions_change:+.1f}%" if interactions_change is not None else ""
-                                    st.caption(f"💻 LMS Activity | {change_text}")
-                                else:
-                                    st.caption(f"💻 LMS Activity")
-                            else:
-                                st.caption(f"💻 LMS Activity")
-                        else:
-                            st.info("No LMS activity this week")
-                    
-                    # Cohort comparison chart for this week
-                    if week_lms and week_cohort:
-                        st.markdown("---")
-                        st.write("**👥 Week {week_idx} vs Cohort**".format(week_idx=week_idx))
-                        comparison_week_data = pd.DataFrame({
-                            "Metric": ["Your Interactions", "Cohort Average"],
-                            "Value": [
-                                week_lms.get("interactions", 0),
-                                week_cohort.get("cohort_avg_interactions", 0)
-                            ]
-                        })
-                        st.bar_chart(comparison_week_data.set_index("Metric"), height=300, use_container_width=True)
+                    # Show overall cohort stats prominently
+                    if overall_cohort.get("cohort_size", 0) > 0:
+                        cohort_size = overall_cohort.get("cohort_size", 0)
+                        cohort_avg = overall_cohort.get("cohort_avg_interactions", 0)
+                        user_total = overall_cohort.get("user_total_interactions", 0)
                         
-                        user_val = week_lms.get("interactions", 0)
-                        cohort_val = week_cohort.get("cohort_avg_interactions", 0)
-                        cohort_size = week_cohort.get("cohort_size", 0)
-                        if cohort_val > 0:
-                            ratio_pct = (user_val / cohort_val) * 100
-                            diff = user_val - cohort_val
-                            st.caption(f"Your {user_val} interactions vs cohort average of {cohort_val:.1f} ({cohort_size} students) | {ratio_pct:.0f}% of average ({diff:+.0f})")
+                        cohort_stats_col1, cohort_stats_col2, cohort_stats_col3 = st.columns(3)
+                        with cohort_stats_col1:
+                            st.metric("Cohort Size", f"{cohort_size:,}", help="Number of students in your cohort")
+                        with cohort_stats_col2:
+                            st.metric("Cohort Avg/Week", f"{cohort_avg:.1f}", help="Average interactions per week for cohort")
+                        with cohort_stats_col3:
+                            diff = user_total - (cohort_avg * len(cohort_weekly) if cohort_weekly else cohort_avg)
+                            diff_pct = (diff / (cohort_avg * len(cohort_weekly)) * 100) if cohort_weekly and cohort_avg > 0 else 0
+                            st.metric("Your Total", f"{user_total:,}", 
+                                     delta=f"{'+' if diff >= 0 else ''}{diff:.0f} ({'+' if diff_pct >= 0 else ''}{diff_pct:.1f}%)")
+                        st.markdown("---")
+                    
+                    if cohort_weekly and len(cohort_weekly) > 0:
+                        # Build comparison DataFrame from cohort_weekly (which has user and cohort data together)
+                        comparison_data = []
+                        for week_data in cohort_weekly:
+                            comparison_data.append({
+                                "Week": int(week_data.get("week", 0)),
+                                "Your Interactions": week_data.get("user_interactions", 0),
+                                "Cohort Average": week_data.get("cohort_avg_interactions", 0)
+                            })
+                        
+                        if comparison_data:
+                            comparison_df = pd.DataFrame(comparison_data)
+                            comparison_df = comparison_df.sort_values("Week")
+                            st.line_chart(comparison_df.set_index("Week"), height=350, use_container_width=True)
+                            st.caption(f"📊 Weekly comparison across {len(cohort_weekly)} weeks")
                         else:
-                            st.caption(f"Your {user_val} interactions | Cohort size: {cohort_size} students")
-                
-                st.markdown("---")
-                
-                # Week insights
+                            st.info("No cohort comparison data available")
+                    else:
+                        if overall_cohort.get("cohort_size", 0) == 0:
+                            st.info("Cohort comparison data not available for this module")
+                        else:
+                            st.info("No weekly cohort breakdown available (only overall stats shown above)")
+            
+            st.markdown("---")
+            
+            # Productivity Insights - only show if there's data
+            if has_any_data:
                 insight_col1, insight_col2 = st.columns(2)
                 
                 with insight_col1:
-                    st.write("**💡 Week Insights**")
-                    if week_video or week_lms:
-                        if week_video and week_video.get("views", 0) > 5:
-                            st.success(f"✅ Active week: {week_video.get('views', 0)} video views")
-                        elif week_lms and week_lms.get("sessions", 0) > 3:
-                            st.success(f"✅ Active week: {week_lms.get('sessions', 0)} LMS sessions")
+                    st.write("**💡 Productivity Insights**")
+                    
+                    # Video insights
+                    if video_data.get("total_minutes", 0) > 0:
+                        avg_per_view = video_data.get("avg_minutes_per_view", 0)
+                        if avg_per_view > 20:
+                            st.success(f"✅ Strong video engagement: averaging {avg_per_view:.1f} minutes per view")
+                        elif avg_per_view > 10:
+                            st.info(f"📹 Good video watching habits: {avg_per_view:.1f} minutes per view")
                         else:
-                            st.info(f"📅 Week {week_idx}: Some activity recorded")
+                            st.warning(f"⚠️ Consider watching videos more thoroughly (currently {avg_per_view:.1f} min/view)")
                     else:
-                        st.warning(f"⚠️ Week {week_idx}: No recorded activity")
+                        st.info("💡 Start watching module videos to see insights here")
+                    
+                    # LMS insights
+                    if lms_data.get("active_days", 0) > 0:
+                        sessions_per_day = lms_data.get("avg_sessions_per_day", 0)
+                        if sessions_per_day > 2:
+                            st.success(f"✅ Consistent LMS usage: {sessions_per_day:.1f} sessions per active day")
+                        elif sessions_per_day > 1:
+                            st.info(f"💻 Regular LMS activity: {sessions_per_day:.1f} sessions per active day")
+                        else:
+                            st.warning(f"⚠️ Could increase LMS engagement frequency")
+                    else:
+                        st.info("💡 Start using LMS resources to see insights here")
                 
                 with insight_col2:
-                    st.write("**📊 Week {week_idx} Comparison**".format(week_idx=week_idx))
-                    if week_lms and week_cohort:
-                        user_val = week_lms.get("interactions", 0)
-                        cohort_val = week_cohort.get("cohort_avg_interactions", 0)
-                        cohort_size = week_cohort.get("cohort_size", 0)
-                        
-                        if cohort_val > 0 and cohort_size > 0:
-                            ratio = (user_val / cohort_val) * 100
-                            diff = user_val - cohort_val
-                            if ratio >= 120:
-                                st.success(f"🔥 {ratio:.0f}% of average ({diff:+.1f} interactions)")
-                                st.caption(f"Above {cohort_size} student average")
-                            elif ratio >= 80:
-                                st.info(f"👍 {ratio:.0f}% of average ({diff:+.1f} interactions)")
-                                st.caption(f"Near {cohort_size} student average")
-                            else:
-                                st.warning(f"💪 {ratio:.0f}% of average ({diff:+.1f} interactions)")
-                                st.caption(f"Below {cohort_size} student average")
-                        else:
-                            st.info(f"Your activity: {user_val} interactions")
+                    st.write("**📈 Engagement Breakdown**")
+                    
+                    engagement_score = analytics.get("engagement_score", 0)
+                    
+                    # Engagement score breakdown
+                    st.metric("Overall Engagement", f"{engagement_score:.1f}/100")
+                    if engagement_score >= 80:
+                        st.success("🎯 Excellent engagement level!")
+                    elif engagement_score >= 60:
+                        st.info("👍 Good engagement, keep it up!")
+                    elif engagement_score > 0:
+                        st.warning("💪 Room for improvement")
                     else:
-                        if week_lms:
-                            st.info(f"Your activity: {week_lms.get('interactions', 0)} interactions")
+                        st.info("📊 Start engaging with course content to build your engagement score")
+            
+            # Activity Timeline
+            st.markdown("---")
+            st.write("**📅 Activity Timeline**")
+            timeline_col1, timeline_col2 = st.columns(2)
+            
+            with timeline_col1:
+                if video_data.get("first_view_date"):
+                    st.write(f"**First Video View:** {video_data.get('first_view_date')}")
+                if video_data.get("last_view_date"):
+                    st.write(f"**Latest Video View:** {video_data.get('last_view_date')}")
+            
+            with timeline_col2:
+                if lms_data.get("first_active_date"):
+                    st.write(f"**First LMS Activity:** {lms_data.get('first_active_date')}")
+                if lms_data.get("last_active_date"):
+                    st.write(f"**Latest LMS Activity:** {lms_data.get('last_active_date')}")
+        else:
+            # Fallback message if no analytics
+            st.info("📊 Analytics are being loaded or not available for this module")
+        
+        st.markdown("---")
+        
+        # Week tabs within Engagement tab
+        num_weeks = 16
+        week_tabs = st.tabs([f"Week {i}" for i in range(1, num_weeks + 1)])
+        
+        # Prepare analytics data for week tabs (if available)
+        if analytics:
+            video_data_weekly = analytics.get("video_activity", {}).get("views_by_week", [])
+            lms_weekly = analytics.get("lms_activity", {}).get("interactions_by_week", [])
+            cohort_weekly = analytics.get("cohort_comparison", {}).get("by_week", [])
+        else:
+            video_data_weekly = []
+            lms_weekly = []
+            cohort_weekly = []
+        
+        # Display content for each week tab
+        for week_idx, week_tab in enumerate(week_tabs, start=1):
+            with week_tab:
+                st.header(f"📅 Week {week_idx} Analytics")
+                st.caption(f"Module: {module_id} | Term: {term}")
+                
+                if analytics:
+                    # Find data for this specific week
+                    week_video = next((w for w in video_data_weekly if int(w.get("week", 0)) == week_idx), None)
+                    week_lms = next((w for w in lms_weekly if int(w.get("week", 0)) == week_idx), None)
+                    week_cohort = next((w for w in cohort_weekly if abs(w.get("week", 0) - week_idx) < 0.5), None)
+                    
+                    # Week-specific metrics
+                    metrics_row = st.columns(5)
+                    with metrics_row[0]:
+                        if week_video:
+                            st.metric("Video Views", f"{week_video.get('views', 0)}")
                         else:
-                            st.info("No activity data for this week")
-            else:
-                st.info("📊 Week-specific analytics will be available once module data is loaded")
-                st.markdown("---")
-                # Placeholder insights
-                st.write("**💡 Week Insights**")
-                if week_idx <= 4:
-                    st.info(f"**Early Term (Week {week_idx})**: Focus on establishing consistent study habits.")
-                elif week_idx <= 8:
-                    st.success(f"**Mid-Term (Week {week_idx})**: Good engagement levels maintained.")
-                elif week_idx <= 12:
-                    st.warning(f"**Assessment Period (Week {week_idx})**: Approaching assessments.")
+                            st.metric("Video Views", "0")
+                    with metrics_row[1]:
+                        if week_lms:
+                            st.metric("LMS Sessions", f"{week_lms.get('sessions', 0)}")
+                        else:
+                            st.metric("LMS Sessions", "0")
+                    with metrics_row[2]:
+                        if week_lms:
+                            st.metric("LMS Interactions", f"{week_lms.get('interactions', 0)}")
+                        else:
+                            st.metric("LMS Interactions", "0")
+                    with metrics_row[3]:
+                        if week_lms and week_cohort:
+                            user_interactions = week_lms.get("interactions", 0)
+                            cohort_avg = week_cohort.get("cohort_avg_interactions", 0)
+                            diff = user_interactions - cohort_avg
+                            st.metric("vs Cohort Avg", f"{user_interactions}", 
+                                     delta=f"{'+' if diff >= 0 else ''}{diff:.1f}")
+                        else:
+                            st.metric("vs Cohort Avg", "N/A")
+                    with metrics_row[4]:
+                        if week_cohort:
+                            cohort_size = week_cohort.get("cohort_size", 0)
+                            st.metric("Cohort", f"{cohort_size} students")
+                        else:
+                            st.metric("Cohort", "N/A")
                 else:
-                    st.error(f"**Late Term (Week {week_idx})**: Final push before exams!")
+                    st.info("📊 Week-specific analytics will be available once module data is loaded")
+    
+    # ========== TASKS TAB ==========
+    with tasks_tab:
+        # Load LMS data
+        try:
+            lms_dim_df = load_lms_item_dim()
+            avg_interactions_df = load_avg_interactions()
+            data_loaded = not lms_dim_df.empty and not avg_interactions_df.empty
+            if not data_loaded:
+                st.warning("⚠️ LMS data files not found or empty. Some features may not be available.")
+        except Exception as e:
+            st.error(f"⚠️ Error loading LMS data: {str(e)}")
+            lms_dim_df = pd.DataFrame()
+            avg_interactions_df = pd.DataFrame()
+            data_loaded = False
+        
+        st.header(f"📋 LMS Tasks - {module_id}")
+        st.caption(f"Module: {module_id} | Term: {term}")
+        
+        if not data_loaded:
+            st.error("❌ Cannot load LMS tasks data. Please ensure CSV files are available in the models/ directory.")
+        else:
+            # Get LMS items for this module
+            module_items_df = get_module_lms_items(module_id, lms_dim_df, avg_interactions_df)
+            
+            if not module_items_df.empty:
+                # Summary metrics
+                total_items = len(module_items_df)
+                total_interactions = module_items_df["Avg Interactions"].sum()
+                avg_interactions = module_items_df["Avg Interactions"].mean()
+                items_with_interactions = len(module_items_df[module_items_df["Avg Interactions"] > 0])
+                
+                metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
+                with metric_col1:
+                    st.metric("Total Tasks", f"{total_items:,}")
+                with metric_col2:
+                    st.metric("Tasks with Interactions", f"{items_with_interactions:,}")
+                with metric_col3:
+                    st.metric("Total Avg Interactions", f"{total_interactions:.1f}")
+                with metric_col4:
+                    st.metric("Avg per Task", f"{avg_interactions:.2f}")
+                
+                st.markdown("---")
+                
+                # Top 5 Most and Least Interacted Items
+                chart_col1, chart_col2 = st.columns(2)
+                
+                with chart_col1:
+                    st.subheader("🔥 Top 5 Most Interacted Tasks")
+                    top_5_most = module_items_df.nlargest(5, "Avg Interactions")
+                    if not top_5_most.empty and top_5_most["Avg Interactions"].sum() > 0:
+                        # Create chart data
+                        chart_data = top_5_most[["Item ID", "Avg Interactions"]].copy()
+                        chart_data["Display Label"] = chart_data["Item ID"].astype(str).apply(
+                            lambda x: f"ID: {x[:12]}..." if len(x) > 12 else f"ID: {x}"
+                        )
+                        chart_data_for_chart = chart_data.set_index("Display Label")[["Avg Interactions"]]
+                        st.bar_chart(chart_data_for_chart, height=300, use_container_width=True)
+                        
+                        # Display detailed table
+                        display_top_5 = top_5_most[["Item ID", "Type", "Group", "Avg Interactions"]].copy()
+                        display_top_5["Avg Interactions"] = display_top_5["Avg Interactions"].apply(lambda x: f"{x:.2f}")
+                        st.dataframe(display_top_5, use_container_width=True, hide_index=True)
+                        st.caption(f"Total interactions across top 5: {top_5_most['Avg Interactions'].sum():.2f}")
+                    else:
+                        st.info("No interaction data available for top items")
+                
+                with chart_col2:
+                    st.subheader("❄️ Top 5 Least Interacted Tasks")
+                    # Filter items with some interaction (not zero) for "least"
+                    items_with_data = module_items_df[module_items_df["Avg Interactions"] > 0]
+                    if len(items_with_data) >= 5:
+                        top_5_least = items_with_data.nsmallest(5, "Avg Interactions")
+                    elif len(items_with_data) > 0:
+                        top_5_least = items_with_data.nsmallest(len(items_with_data), "Avg Interactions")
+                    else:
+                        # If no items have interactions, show items with 0
+                        top_5_least = module_items_df.nsmallest(min(5, len(module_items_df)), "Avg Interactions")
+                    
+                    if not top_5_least.empty:
+                        # Create chart data
+                        chart_data = top_5_least[["Item ID", "Avg Interactions"]].copy()
+                        chart_data["Display Label"] = chart_data["Item ID"].astype(str).apply(
+                            lambda x: f"ID: {x[:12]}..." if len(x) > 12 else f"ID: {x}"
+                        )
+                        chart_data_for_chart = chart_data.set_index("Display Label")[["Avg Interactions"]]
+                        st.bar_chart(chart_data_for_chart, height=300, use_container_width=True)
+                        
+                        # Display detailed table
+                        display_top_5 = top_5_least[["Item ID", "Type", "Group", "Avg Interactions"]].copy()
+                        display_top_5["Avg Interactions"] = display_top_5["Avg Interactions"].apply(lambda x: f"{x:.2f}")
+                        st.dataframe(display_top_5, use_container_width=True, hide_index=True)
+                        total_least = top_5_least["Avg Interactions"].sum()
+                        st.caption(f"Total interactions across bottom 5: {total_least:.2f}")
+                    else:
+                        st.info("No interaction data available for least interacted items")
+                
+                st.markdown("---")
+                
+                # Breakdown by Type
+                st.subheader("📊 Breakdown by Type")
+                type_col1, type_col2 = st.columns(2)
+                
+                with type_col1:
+                    type_counts = module_items_df.groupby("Type").agg({
+                        "Item ID": "count",
+                        "Avg Interactions": ["sum", "mean"]
+                    })
+                    type_counts.columns = ["Count", "Total Interactions", "Avg per Item"]
+                    type_counts = type_counts.sort_values("Count", ascending=False)
+                    # Format the numbers
+                    type_counts["Total Interactions"] = type_counts["Total Interactions"].apply(lambda x: f"{x:.2f}")
+                    type_counts["Avg per Item"] = type_counts["Avg per Item"].apply(lambda x: f"{x:.2f}")
+                    st.dataframe(type_counts, use_container_width=True)
+                
+                with type_col2:
+                    type_chart = module_items_df.groupby("Type")["Avg Interactions"].sum().sort_values(ascending=False)
+                    if not type_chart.empty:
+                        st.bar_chart(type_chart, height=300, use_container_width=True)
+                        st.caption(f"{len(type_chart)} different types of tasks")
+                    else:
+                        st.info("No type data available")
+                
+                st.markdown("---")
+                
+                # Breakdown by Group
+                st.subheader("📊 Breakdown by Group")
+                group_col1, group_col2 = st.columns(2)
+                
+                with group_col1:
+                    group_counts = module_items_df.groupby("Group").agg({
+                        "Item ID": "count",
+                        "Avg Interactions": ["sum", "mean"]
+                    })
+                    group_counts.columns = ["Count", "Total Interactions", "Avg per Item"]
+                    group_counts = group_counts.sort_values("Count", ascending=False)
+                    # Format the numbers
+                    group_counts["Total Interactions"] = group_counts["Total Interactions"].apply(lambda x: f"{x:.2f}")
+                    group_counts["Avg per Item"] = group_counts["Avg per Item"].apply(lambda x: f"{x:.2f}")
+                    st.dataframe(group_counts, use_container_width=True)
+                
+                with group_col2:
+                    group_chart = module_items_df.groupby("Group")["Avg Interactions"].sum().sort_values(ascending=False)
+                    if not group_chart.empty:
+                        st.bar_chart(group_chart, height=300, use_container_width=True)
+                        st.caption(f"{len(group_chart)} different groups of tasks")
+                    else:
+                        st.info("No group data available")
+                
+                st.markdown("---")
+                
+                # Full Tasks Table
+                st.subheader("📋 All Tasks")
+                st.caption(f"Complete list of {len(module_items_df)} LMS items for this module")
+                
+                # Add sorting options
+                sort_by = st.selectbox(
+                    "Sort by",
+                    ["Avg Interactions (High to Low)", "Avg Interactions (Low to High)", "Type", "Group", "Item ID"],
+                    key="tasks_sort"
+                )
+                
+                display_df = module_items_df.copy()
+                if sort_by == "Avg Interactions (High to Low)":
+                    display_df = display_df.sort_values("Avg Interactions", ascending=False)
+                elif sort_by == "Avg Interactions (Low to High)":
+                    display_df = display_df.sort_values("Avg Interactions", ascending=True)
+                elif sort_by == "Type":
+                    display_df = display_df.sort_values(["Type", "Avg Interactions"], ascending=[True, False])
+                elif sort_by == "Group":
+                    display_df = display_df.sort_values(["Group", "Avg Interactions"], ascending=[True, False])
+                else:
+                    display_df = display_df.sort_values("Item ID")
+                
+                # Format the Avg Interactions column for display
+                display_df_formatted = display_df.copy()
+                display_df_formatted["Avg Interactions"] = display_df_formatted["Avg Interactions"].apply(lambda x: f"{x:.2f}")
+                
+                st.dataframe(
+                    display_df_formatted,
+                    use_container_width=True,
+                    hide_index=True,
+                    height=400
+                )
+            else:
+                st.info("📭 No LMS tasks found for this module. Tasks will appear here once they are added to the module.")
 
 elif not current_firebase_uid:
     st.info("👆 Enter your Firebase UID in the sidebar to view your module analytics")
