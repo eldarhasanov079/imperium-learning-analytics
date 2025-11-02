@@ -65,6 +65,194 @@ def get_module_lms_items(module_id: str, lms_dim_df: pd.DataFrame, avg_interacti
     
     return result
 
+def calculate_grade_estimator(analytics: dict):
+    """
+    Calculate grade estimator based on available activity data.
+    Only counts stats if there's actual video or LMS activity.
+    Returns the grade estimator (0-100) or None if no data available.
+    """
+    if not analytics:
+        return None
+    
+    video_data = analytics.get("video_activity", {})
+    lms_data = analytics.get("lms_activity", {})
+    
+    video_views = video_data.get("total_views", 0)
+    lms_interactions = lms_data.get("total_interactions", 0)
+    
+    # If both are 0, return None (no data)
+    if video_views == 0 and lms_interactions == 0:
+        return None
+    
+    # Get the engagement score as base (it's already calculated)
+    engagement_score = analytics.get("engagement_score", 0)
+    
+    # If we have activity but engagement_score is 0, we might need to calculate it
+    # For now, just return the engagement_score if there's activity
+    if engagement_score > 0:
+        return engagement_score
+    
+    # If engagement_score is 0 but we have activity, calculate a basic estimator
+    # Weight: 40% video activity, 60% LMS activity
+    video_hours = video_data.get("total_minutes", 0) / 60
+    videos_completed = video_data.get("videos_completed", 0)
+    unique_videos = video_data.get("unique_videos", 1)  # Avoid division by zero
+    lms_sessions = lms_data.get("total_sessions", 0)
+    active_days = lms_data.get("active_days", 0)
+    
+    video_score = 0
+    if video_views > 0:
+        completion_rate = (videos_completed / unique_videos * 100) if unique_videos > 0 else 0
+        video_score = min(100, (video_hours * 5) + (completion_rate * 0.4))
+    
+    lms_score = 0
+    if lms_interactions > 0:
+        avg_per_session = lms_interactions / lms_sessions if lms_sessions > 0 else 0
+        lms_score = min(100, (lms_interactions * 0.5) + (active_days * 5) + (avg_per_session * 2))
+    
+    # Combine scores based on available data
+    if video_score > 0 and lms_score > 0:
+        grade_estimator = (video_score * 0.4) + (lms_score * 0.6)
+    elif video_score > 0:
+        grade_estimator = video_score
+    elif lms_score > 0:
+        grade_estimator = lms_score
+    else:
+        return None
+    
+    return min(100, max(0, grade_estimator))
+
+def generate_email_summary(module_id: str, term: str, module_level: str, analytics: dict):
+    """
+    Generate an informal email summary of progress for a module.
+    Returns formatted email text.
+    """
+    if not analytics:
+        return f"""Subject: Progress Update - {module_id}
+
+Hi there,
+
+Just wanted to give you a quick update on {module_id}. 
+
+At the moment, we're still gathering data on your engagement with this module. Once you start interacting with the course materials, we'll be able to provide you with personalized insights and recommendations.
+
+Keep up the great work!
+
+Best,
+Your Learning Analytics Team
+
+---
+Student ID: P00013711
+Module: {module_id}
+Term: {term}
+"""
+
+    video_data = analytics.get("video_activity", {})
+    lms_data = analytics.get("lms_activity", {})
+    cohort_data = analytics.get("cohort_comparison", {})
+    grade_estimator = calculate_grade_estimator(analytics)
+    
+    # Extract key metrics
+    video_views = video_data.get("total_views", 0)
+    video_minutes = video_data.get("total_minutes", 0)
+    videos_completed = video_data.get("videos_completed", 0)
+    unique_videos = video_data.get("unique_videos", 0)
+    
+    lms_sessions = lms_data.get("total_sessions", 0)
+    lms_interactions = lms_data.get("total_interactions", 0)
+    active_days = lms_data.get("active_days", 0)
+    
+    cohort_avg = cohort_data.get("overall", {}).get("cohort_avg_interactions", 0)
+    user_total = cohort_data.get("overall", {}).get("user_total_interactions", 0)
+    cohort_size = cohort_data.get("overall", {}).get("cohort_size", 0)
+    
+    # Calculate some insights
+    video_hours = video_minutes / 60 if video_minutes > 0 else 0
+    completion_rate = (videos_completed / unique_videos * 100) if unique_videos > 0 else 0
+    avg_per_session = lms_interactions / lms_sessions if lms_sessions > 0 else 0
+    
+    # Generate summary
+    email = f"""Subject: Progress Update - {module_id}
+
+Hi there,
+
+Here's a quick snapshot of how you're doing with {module_id} this {term}:"""
+    
+    if grade_estimator is not None:
+        email += f"""
+
+🤖 **AI Grade Estimator: {grade_estimator:.1f}/100**"""
+    else:
+        email += """
+
+🤖 **AI Grade Estimator:** Not available yet (need more activity data)"""
+    
+    email += """
+
+**Video Activity:**
+• You've watched {video_views:,} video{'s' if video_views != 1 else ''} ({video_hours:.1f} hours total)
+• Completed {videos_completed} out of {unique_videos} videos ({completion_rate:.1f}% completion rate)
+
+**LMS Activity:**
+• {lms_sessions:,} active session{'s' if lms_sessions != 1 else ''} across {active_days} day{'s' if active_days != 1 else ''}
+• {lms_interactions:,} total interactions (avg {avg_per_session:.1f} per session)"""
+
+    # Add cohort comparison if available
+    if cohort_size > 0 and cohort_avg > 0:
+        diff = user_total - (cohort_avg * 10)  # Rough estimate for weekly comparison
+        email += f"""
+• Compared to {cohort_size} other students: Your average is {'above' if diff > 0 else 'below'} the cohort average
+"""
+    
+    # Add quick improvements
+    email += "\n**💡 Quick Improvements:**\n\n"
+    
+    improvements = []
+    if completion_rate < 50 and unique_videos > 0:
+        improvements.append(f"• Try to complete more videos - you're at {completion_rate:.1f}% completion. Aim for at least 70%!")
+    
+    if lms_interactions < 50:
+        improvements.append("• Increase your LMS engagement - more practice will help solidify concepts")
+    
+    if active_days < 5:
+        improvements.append(f"• Consistency is key! Try to engage with the module more regularly - you've been active {active_days} day{'s' if active_days != 1 else ''} so far")
+    
+    if avg_per_session < 5 and lms_sessions > 0:
+        improvements.append("• When you do engage with LMS materials, try to spend a bit more time per session")
+    
+    if grade_estimator is not None and grade_estimator < 60:
+        improvements.append(f"• Your grade estimator is {grade_estimator:.1f}% - try mixing video watching with LMS activities for better results")
+    
+    if not improvements:
+        improvements.append("• You're doing great! Keep up the consistent engagement")
+        improvements.append("• Consider exploring additional module resources if you want to go deeper")
+    
+    email += "\n".join(improvements)
+    
+    email += f"""
+
+**📈 Overall Assessment:**
+"""
+    if grade_estimator is not None:
+        email += f"You're making {'excellent' if grade_estimator >= 80 else 'good' if grade_estimator >= 60 else 'steady'} progress! Keep up the momentum and remember to balance video learning with hands-on practice."
+    else:
+        email += "Start engaging with course materials to get your grade estimator! Video watching and LMS practice will help build your progress."
+    
+    email += """
+
+Feel free to reach out if you have any questions or want to discuss your learning strategy.
+
+Best,
+Your Learning Analytics Team
+
+---
+Student ID: P00013711
+Module: {module_id} ({module_level})
+Term: {term}
+"""
+    
+    return email
+
 st.set_page_config(
     page_title="Imperium Analytics",
     layout="wide",
@@ -420,8 +608,11 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
                 st.metric("Interactions", f"{lms_data.get('total_interactions', 0):,}", 
                          delta=f"{lms_data.get('avg_interactions_per_session', 0):.1f}/session")
             with metric_col5:
-                engagement = analytics.get("engagement_score", 0)
-                st.metric("Engagement Score", f"{engagement:.1f}%")
+                grade_estimator = calculate_grade_estimator(analytics)
+                if grade_estimator is not None:
+                    st.metric("🤖 Grade Estimator", f"{grade_estimator:.1f}%", help="AI-generated estimate")
+                else:
+                    st.metric("🤖 Grade Estimator", "N/A", help="Need activity data")
             
             st.markdown("---")
             
@@ -567,7 +758,15 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
     analytics = st.session_state.module_analytics.get(analytics_key) if analytics_key in st.session_state.module_analytics else None
     
     # Display selected module info
-    st.header(f"📘 {module_id}")
+    header_col1, header_col2 = st.columns([4, 1])
+    with header_col1:
+        st.header(f"📘 {module_id}")
+    with header_col2:
+        st.write("")  # Spacing
+        st.write("")  # Spacing
+        if st.button("📧 Email Summary", key=f"email_summary_{module_id}", use_container_width=True):
+            st.session_state[f"show_email_{module_id}"] = not st.session_state.get(f"show_email_{module_id}", False)
+    
     info_col1, info_col2, info_col3 = st.columns([2, 1, 1])
     with info_col1:
         st.caption(f"Term: {term} • Level: {module_level} • Department: {department}")
@@ -576,9 +775,26 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
         st.metric("Status", f"{status_emoji} {status or 'Unknown'}")
     with info_col3:
         if analytics:
-            st.metric("Engagement", f"{analytics.get('engagement_score', 0):.1f}%")
+            grade_estimator = calculate_grade_estimator(analytics)
+            if grade_estimator is not None:
+                st.metric("🤖 Grade Estimator", f"{grade_estimator:.1f}%", help="AI-generated estimate based on your activity")
+            else:
+                st.metric("🤖 Grade Estimator", "N/A", help="Need activity data to calculate")
         else:
             st.caption("Loading...")
+    
+    # Email Summary Preview
+    if st.session_state.get(f"show_email_{module_id}", False):
+        with st.expander("📧 Email Summary Preview", expanded=True):
+            email_text = generate_email_summary(module_id, term, module_level, analytics)
+            st.text_area(
+                "Email Preview",
+                value=email_text,
+                height=500,
+                key=f"email_preview_{module_id}",
+                label_visibility="collapsed"
+            )
+            st.caption("💡 This is a preview. Email functionality will be available soon!")
     
     st.markdown("---")
     
@@ -782,20 +998,22 @@ if st.session_state.modules and len(st.session_state.modules) > 0:
                         st.info("💡 Start using LMS resources to see insights here")
                 
                 with insight_col2:
-                    st.write("**📈 Engagement Breakdown**")
+                    st.write("**🤖 Grade Estimator**")
                     
-                    engagement_score = analytics.get("engagement_score", 0)
+                    grade_estimator = calculate_grade_estimator(analytics)
                     
-                    # Engagement score breakdown
-                    st.metric("Overall Engagement", f"{engagement_score:.1f}/100")
-                    if engagement_score >= 80:
-                        st.success("🎯 Excellent engagement level!")
-                    elif engagement_score >= 60:
-                        st.info("👍 Good engagement, keep it up!")
-                    elif engagement_score > 0:
-                        st.warning("💪 Room for improvement")
+                    # Grade estimator breakdown
+                    if grade_estimator is not None:
+                        st.metric("AI Grade Estimator", f"{grade_estimator:.1f}/100", help="Based on video and LMS activity")
+                        if grade_estimator >= 80:
+                            st.success("🎯 Excellent progress level!")
+                        elif grade_estimator >= 60:
+                            st.info("👍 Good progress, keep it up!")
+                        else:
+                            st.warning("💪 Room for improvement")
                     else:
-                        st.info("📊 Start engaging with course content to build your engagement score")
+                        st.metric("AI Grade Estimator", "N/A", help="Need activity data to calculate")
+                        st.info("📊 Start engaging with course content to get your grade estimator")
             
             # Activity Timeline
             st.markdown("---")
