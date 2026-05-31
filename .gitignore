@@ -1,31 +1,17 @@
-*.sh
-*.txt
-
-# Ignore all data files by default
-data/
-
-# API keys and secrets
+# Secrets and local config
 .env
 *.env
 *.key
 *.secret
 *.pem
-*.json
-*.yaml
 config/keys.*
 config/*.env
-*.venv
 
-# Python cache
+# Python artifacts
 __pycache__/
 *.py[cod]
-
-# Jupyter notebooks (optional)
-*.ipynb
-.ipynb_checkpoints/
-
-# Ignore outputs
-outputs/
+.pytest_cache/
+.mypy_cache/
 
 # Python virtual environments
 myenv/
@@ -33,7 +19,6 @@ venv/
 env/
 .venv/
 ENV/
-*.venv/
 */venv/
 */.venv/
 */env/
@@ -41,6 +26,11 @@ ENV/
 
 # Node.js dependencies
 node_modules/
+frontend/node_modules/
 
-# macOS specific files
+# Local/generated outputs
+outputs/
+state/
+
+# OS/editor noise
 .DS_Store
