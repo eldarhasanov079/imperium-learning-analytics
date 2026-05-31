@@ -1,8 +1,9 @@
 # Imperium - Learning Analytics Platform
 
+🏆 This project was built for the Imperial Learning Analytics Hackathon and won **1st place in "Best Technical Execution"**.
+
 Imperium is a student-facing learning analytics platform that turns activity traces into actionable progress insights, engagement trends, and personalized nudges.
 
-This project was built for the Imperial Learning Analytics Hackathon and won **1st place in "Best Technical Execution"**.
 
 ## What It Does
 
